@@ -1,0 +1,39 @@
+# =========================
+# 1. Backend (Java/Maven)
+
+target/       # Diretório onde o Maven gera as classes compiladas (.class) e o build final da aplicação.
+*.jar         # Arquivos executáveis Java (Java Archive). Não versionamos binários gerados.
+*.war         # Arquivos de aplicações web Java (Web Archive).
+*.ear         # Arquivos de aplicações corporativas (Enterprise Archive).
+
+# =========================
+# 2. Frontend (Node.js/JS)
+
+node_modules/ # Diretório gigantesco onde ficam as dependências baixadas pelo npm/yarn/pnpm.
+dist/         # Diretório comum de saída (output) do build final minimificado para produção.
+build/        # Outro diretório comum de build (padrão em ferramentas como Create React App).
+out/          # Diretório de saída comum para exportações estáticas (como no Next.js).
+.next/        # Diretório de build, cache e execução do framework Next.js.
+.nuxt/        # Diretório de build, cache e execução do framework Nuxt.js.
+
+# =========================
+# 3. IDEs (IntelliJ, VS Code, Eclipse)
+
+.idea/        # Pasta de configurações específicas de workspace do IntelliJ IDEA.
+.vscode/      # Pasta de configurações (tasks, debug, settings) específicas do VS Code.
+*.iws         # Arquivo de workspace do IntelliJ.
+*.iml         # Arquivo de módulo do IntelliJ.
+*.ipr         # Arquivo de projeto do IntelliJ.
+.classpath    # Arquivo oculto do Eclipse que mapeia onde estão os fontes e dependências do projeto.
+.project      # Arquivo do Eclipse que define a identidade do projeto (natureza, construtores).
+.settings/    # Pasta do Eclipse com configurações locais do projeto (formatação, versão do compilador).
+.metadata/    # Pasta de workspace do Eclipse que guarda logs e estado dos plugins.
+
+# =========================
+# 4. Segredos, SO e Ambiente
+
+.DS_Store     # Arquivo oculto do macOS que guarda atributos visuais de pastas (ícones, posições).
+Thumbs.db     # Arquivo oculto do Windows que guarda cache de miniaturas de imagens.
+.env          # Arquivo para armazenar variáveis de ambiente locais (onde ficará nossa GEMINI_API_KEY!).
+.env.*        # Ignora variações do .env (ex: .env.local, .env.test), evitando vazamento de chaves.
+*.local       # Ignora qualquer arquivo com sufixo .local, comumente usado para sobrescritas na máquina do dev.
