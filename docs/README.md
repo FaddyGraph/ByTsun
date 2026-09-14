@@ -67,18 +67,17 @@ E-mail: vitorolivecard@gmail.com
 
 Responsabilidade principal: definição e acompanhamento dos requisitos do produto, priorização das funcionalidades e apoio no desenvolvimento do Backend.
 
-## Desenvolvedor Backend
+## Desenvolvedor Frontend
 
 Nome: Gabriel Silva Gonçalves
 Usuário GitLab: @Mewndigo
 E-mail:
+Responsabilidade principal: desenvolvimento da interface Web e integração da interface com o Backend.
 
-Responsabilidade principal: desenvolvimento da API, regras de negócio, integração com o Gemini e demais componentes do Backend.
-
-## Desenvolvedor Frontend
+## Desenvolvedor Backend
 
 Nome: Flávio Samora
 Usuário GitLab: @FlavioCorcini
-E-mail: 
+E-mail: flaviosamora06@gmail.com
 
-Responsabilidade principal: desenvolvimento da interface Web e integração da interface com o Backend.
+Responsabilidade principal: desenvolvimento da API, regras de negócio, integração com o Gemini e demais componentes do Backend.
