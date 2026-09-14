@@ -71,7 +71,7 @@ Responsabilidade principal: definição e acompanhamento dos requisitos do produ
 
 Nome: Gabriel Silva Gonçalves
 Usuário GitLab: @Mewndigo
-E-mail:
+E-mail:goncalvesgabrisilva@gmail.com
 Responsabilidade principal: desenvolvimento da interface Web e integração da interface com o Backend.
 
 ## Desenvolvedor Backend
