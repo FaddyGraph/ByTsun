@@ -61,9 +61,9 @@ Responsabilidade principal: organização do projeto, acompanhamento das tarefas
 
 ## Product Owner
 
-Nome: Vitor Cardoso
+Nome: Vitor Oliveira Cardoso
 Usuário GitLab: @Vitor
-E-mail:
+E-mail: vitorolivecard@gmail.com
 
 Responsabilidade principal: definição e acompanhamento dos requisitos do produto, priorização das funcionalidades e apoio no desenvolvimento do Backend.
 
