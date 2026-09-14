@@ -16,7 +16,7 @@ RNF02 - Proteção de Chaves de API: As credenciais e chaves de acesso à API do
 RNF03 - Disponibilidade: A aplicação deve manter alta disponibilidade durante os horários de aula e laboratório para acesso simultâneo dos alunos.
 
 Consolidação do Produto
-Nome: ByteTsun
+Nome: ByTsun
 
 Linguagem: Java
 
@@ -26,9 +26,9 @@ Backend: Spring + Java
 
 Inteligência Artificial: Gemini
 
-O que a ByteTsun pode fazer: Enviar enunciados, analisar trechos de código com erros e fornecer dicas incrementais e perguntas instigantes.
+O que a ByTsun pode fazer: Enviar enunciados, analisar trechos de código com erros e fornecer dicas incrementais e perguntas instigantes.
 
-O que a ByteTsun não pode fazer: Entregar o código pronto ou a solução completa de forma direta ao estudante.
+O que a ByTsun não pode fazer: Entregar o código pronto ou a solução completa de forma direta ao estudante.
 
 Comportamento/persona Tsundere: Exigente e sarcástica, mas focada em fazer o aluno raciocinar.
 

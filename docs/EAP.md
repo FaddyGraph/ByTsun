@@ -1,6 +1,6 @@
-# Estrutura Analítica do Projeto — ByteTsun
+# Estrutura Analítica do Projeto — ByTsun
 
-## 1.0 ByteTsun
+## 1.0 ByTsun
 
 ### 1.1 Interface com o Usuário
 
@@ -84,7 +84,7 @@ Configuração inicial do projeto utilizando Java e Spring.
 Implementação dos endpoints necessários para comunicação entre Frontend e Backend.
 
 #### 1.5.3 Regras de negócio
-Implementação das regras responsáveis pelo funcionamento da ByteTsun.
+Implementação das regras responsáveis pelo funcionamento da ByTsun.
 
 #### 1.5.4 Integração Frontend-Backend
 Implementação da comunicação entre a aplicação Web e a API do Backend.
@@ -129,7 +129,7 @@ Definição das configurações necessárias para executar a aplicação.
 ### 1.8 Documentação e Gestão do Projeto
 
 #### 1.8.1 Documentação do produto
-Documentação da proposta, funcionamento e características da ByteTsun.
+Documentação da proposta, funcionamento e características da ByTsun.
 
 #### 1.8.2 Documentação dos requisitos
 Registro dos requisitos funcionais e não funcionais do sistema.
@@ -146,6 +146,16 @@ Organização das Issues, Milestones, Labels, branches e Merge Requests.
 
 A EAP foi estruturada seguindo a Regra dos 100%, na qual os elementos de cada nível representam a totalidade do trabalho necessário para produzir o escopo definido no nível superior.
 
-O conjunto de pacotes de trabalho apresentados contempla o desenvolvimento da ByteTsun, incluindo interface, lógica, integração com IA, histórico, Backend, testes, infraestrutura e documentação.
+O conjunto de pacotes de trabalho apresentados contempla o desenvolvimento da ByTsun, incluindo interface, lógica, integração com IA, histórico, Backend, testes, infraestrutura e documentação.
 
 Os itens de nível inferior representam unidades de trabalho que podem ser planejadas, atribuídas, acompanhadas e posteriormente integradas ao produto final.
+
+graph TD
+    A[1.0 ByTsun] --> B[1.1 Interface]
+    A --> C[1.2 Core & Prompt]
+    A --> D[1.3 Integração IA]
+    A --> E[1.4 Contexto & Histórico]
+    A --> F[1.5 Backend & Regras]
+    A --> G[1.6 Testes & Qualidade]
+    A --> H[1.7 DevOps & Infra]
+    A --> I[1.8 Documentação & Gestão]

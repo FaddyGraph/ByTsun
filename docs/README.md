@@ -1,10 +1,10 @@
-# ByteTsun
+# ByTsun
 
 Um assistente educacional de programação que ajuda o aluno a pensar, sem entregar a solução pronta.
 
 ## Sobre o Projeto
 
-A ByteTsun é um assistente educacional baseado em Inteligência Artificial, desenvolvido para auxiliar estudantes no aprendizado de programação.
+A ByTsun é um assistente educacional baseado em Inteligência Artificial, desenvolvido para auxiliar estudantes no aprendizado de programação.
 
 A proposta é utilizar uma abordagem socrática, na qual a IA não entrega diretamente o código ou a solução completa de um problema. Em vez disso, ela faz perguntas, apresenta dicas progressivas e conduz o estudante até que ele consiga compreender e resolver o problema por conta própria.
 
@@ -12,7 +12,7 @@ A IA possui uma personalidade Tsundere, combinando uma postura exigente e pequen
 
 ## Objetivo
 
-O objetivo da ByteTsun é auxiliar estudantes no desenvolvimento do raciocínio lógico e das habilidades de programação, incentivando a construção do conhecimento em vez da simples obtenção de respostas.
+O objetivo da ByTsun é auxiliar estudantes no desenvolvimento do raciocínio lógico e das habilidades de programação, incentivando a construção do conhecimento em vez da simples obtenção de respostas.
 
 ## Funcionalidades
 
@@ -27,7 +27,7 @@ O objetivo da ByteTsun é auxiliar estudantes no desenvolvimento do raciocínio 
 
 ## Limitações
 
-A ByteTsun não deve:
+A ByTsun não deve:
 
 - Entregar código pronto para o estudante;
 - Fornecer a solução completa diretamente;
@@ -36,7 +36,7 @@ A ByteTsun não deve:
 
 ## Identidade do Projeto
 
-**Nome:** ByteTsun
+**Nome:** ByTsun
 
 **Proposta:** Ensinar programação por meio de perguntas, dicas e estímulo ao raciocínio.
 
@@ -50,7 +50,7 @@ A ByteTsun não deve:
 - **Inteligência Artificial:** Gemini
 - **Controle de versão:** Git + GitLab
 
-## Equipe
+## Equipe:
 ## Scrum Master
 
 Nome: Carlos Matheus de Almeida Eufrazio

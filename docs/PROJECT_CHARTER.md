@@ -1,8 +1,8 @@
-# Termo de Abertura do Projeto — ByteTsun
+# Termo de Abertura do Projeto — ByTsun
 
 ## 1. Identificação do Projeto
 
-**Nome do Projeto:** ByteTsun
+**Nome do Projeto:** ByTsun
 
 **Tipo de Projeto:** Assistente educacional de programação baseado em Inteligência Artificial.
 
@@ -18,13 +18,9 @@
 
 ## 2. Justificativa
 
-O aprendizado de programação exige que o estudante desenvolva capacidade de raciocínio lógico, interpretação de problemas e compreensão dos conceitos utilizados no código.
+O aprendizado de programação exige que o estudante desenvolva capacidade de raciocínio lógico, interpretação de problemas e compreensão dos conceitos utilizados no código. O uso de ferramentas de Inteligência Artificial pode facilitar esse processo, porém existe o risco de o estudante simplesmente receber uma solução pronta e deixar de desenvolver seu próprio raciocínio.
 
-O uso de ferramentas de Inteligência Artificial pode facilitar esse processo, porém existe o risco de o estudante simplesmente receber uma solução pronta e deixar de desenvolver seu próprio raciocínio.
-
-A ByteTsun surge como uma proposta de assistente educacional que utiliza uma abordagem socrática para auxiliar o estudante. Em vez de fornecer diretamente a resposta, o sistema conduz o aluno por meio de perguntas e dicas progressivas.
-
-A proposta também está relacionada à visão de plataformas educacionais como o WokDex, nas quais o objetivo é apoiar o desenvolvimento do conhecimento e da capacidade de resolução de problemas.
+A ByTsun surge como uma proposta de assistente educacional que utiliza uma abordagem socrática para auxiliar o estudante. Em vez de fornecer diretamente a resposta, o sistema conduz o aluno por meio de perguntas e dicas progressivas. A proposta também está relacionada à visão de plataformas educacionais como o WokDex, nas quais o objetivo é apoiar o desenvolvimento do conhecimento e da capacidade de resolução de problemas.
 
 Dessa forma, a Inteligência Artificial é utilizada como uma ferramenta de orientação e não como substituta do processo de aprendizagem.
 
@@ -32,7 +28,7 @@ Dessa forma, a Inteligência Artificial é utilizada como uma ferramenta de orie
 
 ## 3. Ideologia e Proposta de Valor
 
-A ByteTsun tem como princípio incentivar o estudante a construir seu próprio conhecimento.
+A ByTsun tem como princípio incentivar o estudante a construir seu próprio conhecimento.
 
 O sistema deve auxiliar o aluno desde conceitos básicos de lógica de programação até problemas mais complexos, sempre evitando entregar diretamente a solução completa.
 
@@ -60,7 +56,7 @@ Desenvolver, até o final do semestre letivo, uma aplicação Web capaz de auxil
 
 ### 5.1 Desenvolvimento da Aplicação
 
-Desenvolver uma aplicação Web funcional até o final do semestre letivo, composta por Frontend e Backend integrados.
+Desenvolver e disponibilizar 100% do MVP da aplicação Web (Frontend + Backend) integrada com a API até a data limite da entrega final.
 
 ### 5.2 Assistência Pedagógica
 
@@ -80,7 +76,7 @@ Buscar um tempo de resposta inferior a 5 segundos em condições normais de util
 
 ### 5.6 Qualidade
 
-Realizar testes durante o desenvolvimento para verificar o funcionamento do Backend, Frontend, integração com a IA e cumprimento das regras pedagógicas.
+Alcançar uma cobertura de testes unitários/integrados mínima para os fluxos principais da API no Backend e aprovar 100% das revisões via Merge Requests.
 
 ---
 
