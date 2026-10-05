@@ -53,31 +53,32 @@ A ByTsun não deve:
 ## Equipe:
 ## Scrum Master
 
-Nome: Carlos Matheus de Almeida Eufrazio
-Usuário GitLab: @Carlos_Matheus_2005
-E-mail: carlos.eufrazio1@gmail.com // carlos.matheus@commmitjr.com
+- Nome: Carlos Matheus de Almeida Eufrazio
+- Usuário GitLab: @Carlos_Matheus_2005
+- E-mail: carlos.eufrazio1@gmail.com // carlos.matheus@commmitjr.com
 
 Responsabilidade principal: organização do projeto, acompanhamento das tarefas, organização das Issues e apoio no desenvolvimento do Frontend.
 
 ## Product Owner
 
-Nome: Vitor Oliveira Cardoso
-Usuário GitLab: @Vitor
-E-mail: vitorolivecard@gmail.com
+- Nome: Vitor Oliveira Cardoso
+- Usuário GitLab: @Vitor
+- E-mail: vitorolivecard@gmail.com
 
 Responsabilidade principal: definição e acompanhamento dos requisitos do produto, priorização das funcionalidades e apoio no desenvolvimento do Backend.
 
 ## Desenvolvedor Frontend
 
-Nome: Gabriel Silva Gonçalves
-Usuário GitLab: @Mewndigo
-E-mail:goncalvesgabrisilva@gmail.com
+- Nome: Gabriel Silva Gonçalves
+- Usuário GitLab: @Mewndigo
+- E-mail:goncalvesgabrisilva@gmail.com
+
 Responsabilidade principal: desenvolvimento da interface Web e integração da interface com o Backend.
 
 ## Desenvolvedor Backend
 
-Nome: Flávio Samora
-Usuário GitLab: @FlavioCorcini
-E-mail: flaviosamora06@gmail.com
+- Nome: Flávio Samora
+- Usuário GitLab: @FlavioCorcini
+- E-mail: flaviosamora06@gmail.com
 
 Responsabilidade principal: desenvolvimento da API, regras de negócio, integração com o Gemini e demais componentes do Backend.
