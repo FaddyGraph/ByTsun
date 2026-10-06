@@ -1,4 +1,4 @@
-package br.com.faddygraph.tsunderebot;
+/*package br.com.faddygraph.tsunderebot;
 
 import br.com.faddygraph.tsunderebot.client.GeminiApiClient;
 import br.com.faddygraph.tsunderebot.dto.ContentRequest;
@@ -10,19 +10,26 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 
-import java.util.List;
+import java.util.List;*/
 
-//@SpringBootApplication
-//@ConfigurationPropertiesScan
-//public class TsunderebotApplication {
-//
-//	public static void main(String[] args) {
-//		SpringApplication.run(TsunderebotApplication.class, args);
-//	}
-//
-//}
+// FLÁVIO DEI UMA MUDADA AQUI PARA A VERSÃO SIMPLES, DPS VOCÊ VOLTA DNV SE PRECISAR
+package br.com.faddygraph.tsunderebot;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 
 @SpringBootApplication
+@ConfigurationPropertiesScan
+
+public class TsunderebotApplication {
+	public static void main(String[] args) {
+		SpringApplication.run(TsunderebotApplication.class, args);
+	}
+
+}
+
+/*@SpringBootApplication
 @ConfigurationPropertiesScan
 public class TsunderebotApplication implements CommandLineRunner {
 
@@ -50,4 +57,4 @@ public class TsunderebotApplication implements CommandLineRunner {
 		System.out.println(resposta);
 		System.out.println("--------------------------\n");
 	}
-}
+}*/
