@@ -1,6 +1,6 @@
 spring:
   application:
-    name: tsunderebot
+    name: Bytsun
 
 gemini:
   api-url: "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent"
