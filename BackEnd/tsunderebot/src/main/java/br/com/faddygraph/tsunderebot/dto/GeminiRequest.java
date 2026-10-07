@@ -2,7 +2,8 @@ package br.com.faddygraph.tsunderebot.dto;
 
 import java.util.List;
 
-// A requisição
 public record GeminiRequest(
+        SystemInstructionRequest systemInstruction,
         List<ContentRequest> contents
-) {}
+) {
+}
