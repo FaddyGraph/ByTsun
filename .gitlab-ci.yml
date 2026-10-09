@@ -2,9 +2,6 @@ stages:
   - build
   - test
 
-default:
-  image: maven:3.9-eclipse-temurin-21
-
 variables:
   MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
   MAVEN_CLI_OPTS: "--batch-mode --no-transfer-progress -f BackEnd/tsunderebot/pom.xml"
