@@ -1,10 +1,39 @@
-validar-chave:
-  image: alpine:3.20
+stages:
+  - build
+  - test
+
+variables:
+  JDK21_HOME: "/home/gitlab-runner/shared_envs/jdk21"
+  MAVEN_OPTS: "-Dmaven.repo.local=/home/gitlab-runner/shared_envs/m2-flamagavi"
+  MAVEN_CLI_OPTS: "--batch-mode --no-transfer-progress -f BackEnd/tsunderebot/pom.xml"
+
+before_script:
+  - |
+    if [ ! -x "$JDK21_HOME/bin/java" ]; then
+      echo "=== Instalando JDK 21 no host do runner ==="
+      mkdir -p "$JDK21_HOME"
+      curl -sSL "https://api.adoptium.net/v3/binary/latest/21/ga/linux/x64/jdk/hotspot/normal/eclipse" | tar -xz -C "$JDK21_HOME" --strip-components=1
+    fi
+  - export JAVA_HOME="$JDK21_HOME"
+  - export PATH="$JAVA_HOME/bin:$PATH"
+  - java -version
+
+compilar:
+  stage: build
+  script:
+    - mvn $MAVEN_CLI_OPTS compile
+
+testar:
+  stage: test
   script:
     - |
       if [ -n "$GEMINI_API_KEY" ]; then
         echo "GEMINI_API_KEY disponivel (${#GEMINI_API_KEY} caracteres)"
       else
-        echo "GEMINI_API_KEY NAO disponivel neste pipeline"
-        exit 1
+        echo "AVISO: GEMINI_API_KEY indisponivel (esperado fora de branches protegidas)"
       fi
+    - mvn $MAVEN_CLI_OPTS test
+  artifacts:
+    when: always
+    reports:
+      junit: BackEnd/tsunderebot/target/surefire-reports/TEST-*.xml
