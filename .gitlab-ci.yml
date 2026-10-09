@@ -16,6 +16,9 @@ cache:
 
 compilar:
   stage: build
+  before_script:
+    - java -version
+    - mvn -version
   script:
     - mvn $MAVEN_CLI_OPTS compile
 
