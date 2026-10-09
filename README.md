@@ -50,6 +50,51 @@ A ByTsun não deve:
 - **Inteligência Artificial:** Gemini
 - **Controle de versão:** Git + GitLab
 
+## Integração Contínua (CI/CD)
+
+O projeto usa o pipeline do GitLab, definido no arquivo `.gitlab-ci.yml` na raiz do repositório. A cada push, o pipeline compila a aplicação Spring Boot e executa os testes automatizados.
+
+### Etapas do pipeline
+
+| Etapa | Job | O que faz |
+| :--- | :--- | :--- |
+| build | `compilar` | Compila o Backend (`mvn compile`) |
+| test | `testar` | Executa os testes (`mvn test`) e publica o relatório JUnit |
+
+O `pom.xml` do Backend fica em `BackEnd/tsunderebot/`, por isso os comandos usam `-f BackEnd/tsunderebot/pom.xml`.
+
+### Variável de ambiente `GEMINI_API_KEY`
+
+A chave da API do Gemini **nunca é versionada** no repositório. A aplicação a lê da variável de ambiente `GEMINI_API_KEY` (configurada em `application.yaml`).
+
+No GitLab ela foi criada em **Settings → CI/CD → Variables** com as seguintes opções:
+
+- **Mascarada (Mask variable):** o valor aparece como `[MASKED]` caso seja impresso em algum log;
+- **Protegida (Protect variable):** só está disponível em pipelines de branches protegidas, como a `master`. Em branches de feature e Merge Requests ela não é injetada.
+
+Por isso, fora de branches protegidas o job `testar` exibe o aviso `GEMINI_API_KEY indisponivel`. Isso é esperado e não faz o pipeline falhar. Os testes atuais não chamam a API real.
+
+Para rodar localmente, defina a variável antes de iniciar a aplicação:
+
+```bash
+# Linux / macOS
+export GEMINI_API_KEY="sua-chave"
+
+# Windows (PowerShell)
+$env:GEMINI_API_KEY="sua-chave"
+```
+
+Não coloque a chave em arquivos do projeto. Arquivos `.env` já são ignorados pelo `.gitignore`.
+
+### Ambiente do runner
+
+O runner do GitLab usa o *shell executor* e tem apenas o Java 17 instalado, enquanto o projeto exige o **Java 21**. Para isso, o pipeline instala o JDK 21 uma única vez em uma pasta do usuário `gitlab-runner` e o reaproveita nos jobs seguintes:
+
+- `/home/gitlab-runner/shared_envs/jdk21`: JDK 21 (Eclipse Temurin), usado apenas dentro dos jobs. O Java do sistema não é alterado;
+- `/home/gitlab-runner/shared_envs/m2-flamagavi`: repositório local do Maven, para não baixar as dependências a cada execução.
+
+O primeiro pipeline demora mais por causa do download do JDK. Os seguintes são mais rápidos.
+
 ## Equipe:
 ## Scrum Master
 
