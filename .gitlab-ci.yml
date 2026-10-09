@@ -1,10 +1,35 @@
-validar-chave:
-  image: alpine:3.20
+stages:
+  - build
+  - test
+
+default:
+  image: maven:3.9-eclipse-temurin-21
+
+variables:
+  MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
+  MAVEN_CLI_OPTS: "--batch-mode --no-transfer-progress -f BackEnd/tsunderebot/pom.xml"
+
+cache:
+  key: maven-cache
+  paths:
+    - .m2/repository
+
+compilar:
+  stage: build
+  script:
+    - mvn $MAVEN_CLI_OPTS compile
+
+testar:
+  stage: test
   script:
     - |
       if [ -n "$GEMINI_API_KEY" ]; then
         echo "GEMINI_API_KEY disponivel (${#GEMINI_API_KEY} caracteres)"
       else
-        echo "GEMINI_API_KEY NAO disponivel neste pipeline"
-        exit 1
+        echo "AVISO: GEMINI_API_KEY indisponivel (esperado fora de branches protegidas)"
       fi
+    - mvn $MAVEN_CLI_OPTS test
+  artifacts:
+    when: always
+    reports:
+      junit: BackEnd/tsunderebot/target/surefire-reports/TEST-*.xml
