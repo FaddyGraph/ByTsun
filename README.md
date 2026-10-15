@@ -84,7 +84,7 @@ A API sobe em `http://localhost:8080`. Sem a chave, a aplicação inicia normalm
 
 Para rodar os testes: `./mvnw test`.
 
-## Execução do Protótipo
+## Execução do Protótipo (ALTERAR DPS QUE O GABRIEL FINALIZAR)
 
 Com o Backend rodando, o chat é feito pela API REST:
 
