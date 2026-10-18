@@ -1,0 +1,112 @@
+# Documentação das Rotas da API - Bytsun
+
+Este documento destina-se a orientar a integração entre a aplicação Frontend e o Backend do assistente virtual **Bytsun**.
+
+## Sumário
+
+1. [Visão Geral](#visão-geral)
+2. [Endereço Base (Base URL)](#endereço-base-base-url)
+3. [Estrutura Padrão de Erros](#estrutura-padrão-de-erros)
+4. [Rotas Disponíveis](#rotas-disponíveis)
+   * [POST /api/chat](#1-post-apichat)
+   * [DELETE /api/chat/historico](#2-delete-apichathistorico)
+
+---
+
+## Visão Geral
+
+Toda a comunicação com o backend é realizada via **HTTP/REST** utilizando o formato **JSON** para requisições e respostas.
+
+---
+
+## Endereço Base (Base URL)
+
+* **Desenvolvimento Local:** `http://localhost:8080`
+
+---
+
+## Estrutura Padrão de Erros
+
+Em caso de falha na requisição, o servidor retornará um código HTTP adequado acompanhado por um corpo JSON padronizado (`ErrorResponse`):
+
+```json
+{
+  "timestamp": "2026-10-12T17:00:00.000000",
+  "status": 429,
+  "error": "Too Many Requests",
+  "message": "Limite de requisições excedido (Quota esgotada no plano gratuito do Gemini)."
+}
+```
+
+### Principais Códigos de Erro Trados
+
+| Código HTTP | Descrição do Erro | Causas Comuns |
+| :--- | :--- | :--- |
+| **400 Bad Request** | Requisição Inválida | Corpo da requisição malformado ou campos obrigatórios ausentes. |
+| **401 / 403 Unauthorized** | Não Autorizado | Chave de API do serviço de IA ausente ou inválida no servidor. |
+| **429 Too Many Requests** | Cota Excedida | Limite de requisições do modelo excedido temporariamente. |
+| **500 Internal Error** | Erro Interno | Falha inesperada ou erro de processamento interno no backend. |
+| **503 Unavailable** | Serviço Indisponível | O serviço de IA/Gemini encontra-se temporariamente sobrecarregado. |
+
+---
+
+## Rotas Disponíveis
+
+### 1. POST `/api/chat`
+
+Envia uma mensagem do usuário para o assistente **Bytsun** e retorna a resposta gerada com a sua personalidade Tsundere.
+
+* **Método:** `POST`
+* **Endpoint:** `/api/chat`
+* **Cabeçalhos (Headers):**
+  * `Content-Type: application/json`
+
+#### Corpo da Requisição (Request Body)
+
+| Campo | Tipo | Obrigatório | Descrição |
+| :--- | :--- | :--- | :--- |
+| `texto` | String | Sim | Mensagem enviada pelo usuário ao chat. |
+
+##### Exemplo de Requisição:
+
+```json
+{
+  "texto": "Oi, estou na graduação de Engenharia da Computação, como uma árvore AVL funciona?"
+}
+```
+
+#### Respostas (Responses)
+
+##### 200 OK (Sucesso)
+
+Retorna a resposta textual gerada pelo Bytsun.
+
+```json
+{
+  "texto": "N-não é como se eu quisesse te ensinar isso, tá?! Mas uma árvore AVL é uma árvore de busca binária auto-balanceada onde as alturas das duas subárvores de qualquer nó diferem no máximo em um!"
+}
+```
+
+##### 400 / 401 / 429 / 500 / 503 (Erro)
+
+Retorna o formato padrão de erro detalhado na seção [Estrutura Padrão de Erros](#estrutura-padrão-de-erros).
+
+---
+
+### 2. DELETE `/api/chat/historico`
+
+Limpa o histórico de conversas armazenado na sessão do assistente **Bytsun**.
+
+* **Método:** `DELETE`
+* **Endpoint:** `/api/chat/historico`
+* **Parâmetros:** Nenhum
+
+#### Respostas (Responses)
+
+##### 204 No Content (Sucesso)
+
+Histórico limpo com sucesso. Não retorna corpo na resposta.
+
+##### 500 Internal Error (Erro)
+
+Erro ao tentar redefinir o contexto do histórico na aplicação.
