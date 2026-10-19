@@ -54,6 +54,14 @@ A ByTsun não deve:
 
 O projeto usa o pipeline do GitLab, definido no arquivo `.gitlab-ci.yml` na raiz do repositório. A cada push, o pipeline compila a aplicação Spring Boot e executa os testes automatizados.
 
+## Stack Tecnológica
+
+- **Linguagem:** Java 21
+- **Backend:** Spring Boot + Maven
+- **Interface:** Aplicação Web
+- **Inteligência Artificial:** Gemini
+- **Controle de versão e CI/CD:** Git + GitLab
+
 ## Execução Local
 
 ### Pré-requisitos
@@ -71,7 +79,7 @@ git clone <url-do-repositorio>
 cd flamagavi/BackEnd/tsunderebot
 ```
 
-2. Defina a variável `GEMINI_API_KEY` (veja a seção de CI/CD).
+2. Defina a variável `GEMINI_API_KEY` (veja a seção de variáveis de ambiente abaixo).
 
 3. Inicie a aplicação:
 
@@ -84,9 +92,9 @@ A API sobe em `http://localhost:8080`. Sem a chave, a aplicação inicia normalm
 
 Para rodar os testes: `./mvnw test`.
 
-## Execução do Protótipo (ALTERAR DPS QUE O GABRIEL FINALIZAR)
+## Execução do Protótipo
 
-Com o Backend rodando, o chat é feito pela API REST:
+Com o Backend rodando, o chat é feito pela API REST (detalhes em `docs/API_ROUTES.md`):
 
 | Método | Rota | Descrição |
 | :--- | :--- | :--- |
@@ -109,9 +117,17 @@ Invoke-RestMethod -Method Post -Uri http://localhost:8080/api/chat `
   -Body '{"texto": "Meu programa em C está em loop infinito no while."}'
 ```
 
-O histórico fica em memória enquanto a aplicação está rodando. Para testar o contexto entre turnos, envie duas ou três mensagens seguidas sobre o mesmo problema e observe se a ByTsun continua a conversa sem recomeçar. O `DELETE` reinicia a conversa.
+### Histórico e contexto
+
+O histórico fica em memória enquanto a aplicação está rodando e mantém as últimas 5 trocas (usuário e ByTsun). Para testar o contexto entre turnos, envie de 3 a 5 mensagens seguidas sobre o mesmo problema e observe se a ByTsun continua a conversa sem recomeçar. O `DELETE /api/chat` reinicia a conversa.
+
+Em caso de falha da API do Gemini, o Backend tenta novamente até 4 vezes, com espera crescente, e devolve uma mensagem de erro padronizada.
 
 A interface web fica em `FrontEnd/tsunbot.html`.
+
+## Integração Contínua (CI/CD)
+
+O projeto usa o pipeline do GitLab, definido no arquivo `.gitlab-ci.yml` na raiz do repositório. A cada push, o pipeline compila a aplicação Spring Boot e executa os testes automatizados.
 
 ### Etapas do pipeline
 
@@ -124,14 +140,14 @@ O `pom.xml` do Backend fica em `BackEnd/tsunderebot/`, por isso os comandos usam
 
 ### Variável de ambiente `GEMINI_API_KEY`
 
-A chave da API do Gemini **nunca é versionada** no repositório. A aplicação a lê da variável de ambiente `GEMINI_API_KEY` (configurada em `application.yaml`).
+A chave da API do Gemini **nunca é versionada** no repositório. A aplicação a lê da variável de ambiente `GEMINI_API_KEY` (configurada em `application.yaml`). Antes de aprovar qualquer Merge Request, confira se o `application.yaml` continua usando `${GEMINI_API_KEY:}`.
 
 No GitLab ela foi criada em **Settings → CI/CD → Variables** com as seguintes opções:
 
 - **Mascarada (Mask variable):** o valor aparece como `[MASKED]` caso seja impresso em algum log;
 - **Protegida (Protect variable):** só está disponível em pipelines de branches protegidas, como a `master`. Em branches de feature e Merge Requests ela não é injetada.
 
-Por isso, fora de branches protegidas o job `testar` exibe o aviso `GEMINI_API_KEY indisponivel`. Isso é esperado e não faz o pipeline falhar. Os testes atuais não chamam a API real.
+Por isso, fora de branches protegidas o job `testar` exibe o aviso `GEMINI_API_KEY indisponivel`. Isso é esperado e não faz o pipeline falhar.
 
 Para rodar localmente, defina a variável antes de iniciar a aplicação:
 
@@ -147,12 +163,25 @@ Não coloque a chave em arquivos do projeto. Arquivos `.env` já são ignorados 
 
 ### Ambiente do runner
 
-O runner do GitLab usa o *shell executor* e tem apenas o Java 17 instalado, enquanto o projeto exige o **Java 21**. Para isso, o pipeline instala o JDK 21 uma única vez em uma pasta do usuário `gitlab-runner` e o reaproveita nos jobs seguintes:
+O projeto usa **Java 21**. O servidor do runner vem apenas com o Java 17, e o runner usa o *shell executor* (executa os comandos direto na máquina, sem Docker). Por isso o pipeline instala o JDK 21 na primeira execução, em uma pasta do usuário `gitlab-runner`, e o reaproveita nos jobs seguintes. O Java 17 do sistema não é alterado nem utilizado pelo pipeline.
 
-- `/home/gitlab-runner/shared_envs/jdk21`: JDK 21 (Eclipse Temurin), usado apenas dentro dos jobs. O Java do sistema não é alterado;
+- `/home/gitlab-runner/shared_envs/jdk21`: JDK 21 (Eclipse Temurin), usado apenas dentro dos jobs;
 - `/home/gitlab-runner/shared_envs/m2-flamagavi`: repositório local do Maven, para não baixar as dependências a cada execução.
 
 O primeiro pipeline demora mais por causa do download do JDK. Os seguintes são mais rápidos.
+
+## Documentação
+
+| Documento | Conteúdo |
+| :--- | :--- |
+| `docs/PROJECT_CHARTER.md` | Termo de abertura e escopo |
+| `docs/EAP.md` | Estrutura analítica do projeto |
+| `docs/REQUISITOS.md` | Requisitos e controle de mudanças |
+| `docs/SYSTEM_PROMPT.md` | Especificação do System Prompt e da persona |
+| `docs/CASOS_DE_TESTE_PROMPT.md` | Testes de diálogo com problemas reais |
+| `docs/RISCOS_E_COMUNICACAO.md` | Matriz de riscos e decisões |
+| `docs/API_ROUTES.md` | Rotas da API |
+| `CHANGELOG.md` | Histórico de mudanças relevantes |
 
 ## Equipe:
 ## Scrum Master

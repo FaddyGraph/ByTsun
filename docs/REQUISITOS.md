@@ -1,4 +1,3 @@
-# REQUISITOS DO SISTEMA
 # Requisitos — ByTsun
 
 Documento atualizado no Módulo 2. Mudanças relevantes também são registradas no `CHANGELOG.md`.
@@ -10,7 +9,7 @@ Documento atualizado no Módulo 2. Mudanças relevantes também são registradas
 | RF01 | **Envio de Problema:** o sistema deve permitir que o estudante envie o enunciado de um problema de programação ou um trecho de código com erro | Implementado (API) |
 | RF02 | **Dicas Progressivas:** a IA, com personalidade Tsundere, deve responder com perguntas instigantes e dicas incrementais | Em validação |
 | RF03 | **Ajuda Graduada (revisado):** o sistema não deve entregar a solução completa; prioriza diagnóstico, perguntas e pistas, e a política define quando pseudocódigo ou trechos pequenos são permitidos | Em validação |
-| RF04 | **Histórico de Interação:** o sistema deve manter o histórico da conversa para acompanhar o raciocínio do aluno | Parcial (histórico único em memória) |
+| RF04 | **Histórico de Interação:** o sistema deve manter o histórico da conversa para acompanhar o raciocínio do aluno | Parcial (histórico global, janela de 5 trocas) |
 | RF05 | **Níveis de Dica (novo):** as dicas seguem quatro níveis: conceitual, estratégico, técnico e casos de borda | Em validação |
 | RF06 | **Reiniciar Conversa (novo):** o sistema deve permitir limpar o histórico (`DELETE /api/chat`) | Implementado |
 | RF07 | **Falhas da API (novo):** quando o Gemini falha, o sistema deve devolver mensagem clara ao usuário, sem interromper a aplicação | Implementado |
@@ -21,18 +20,18 @@ Documento atualizado no Módulo 2. Mudanças relevantes também são registradas
 
 | ID | Requisito | Estado |
 | :--- | :--- | :--- |
-| RNF01 | **Tempo de Resposta:** a resposta deve voltar em menos de 5 segundos em condições normais | Em medição |
-| RNF02 | **Proteção de Chaves (detalhado):** a chave do Gemini fica em variável de ambiente, mascarada e protegida no GitLab CI/CD, e nunca no repositório | Implementado |
+| RNF01 | **Tempo de Resposta:** a resposta deve voltar em menos de 5 segundos em condições normais | Em medição (retries podem ultrapassar 5 s) |
+| RNF02 | **Proteção de Chaves (detalhado):** a chave do Gemini fica em variável de ambiente, mascarada e protegida no GitLab CI/CD, e nunca no repositório | Implementado (exposição no `application.yaml` corrigida) |
 | RNF03 | **Uso Simultâneo (revisado):** conversas de alunos diferentes devem ser independentes. O requisito anterior de "alta disponibilidade" foi trocado por algo verificável | Pendente (depende do RT04) |
 | RNF04 | **Integração Contínua (novo):** a cada push, o GitLab deve compilar e executar os testes automaticamente | Implementado |
-| RNF05 | **Ambiente Reproduzível (novo):** o README deve explicar Java 21, Maven, variável de ambiente e execução local | Em andamento |
+| RNF05 | **Ambiente Reproduzível (novo):** o README deve explicar Java 21, Maven, variável de ambiente e execução local | Implementado |
 | RNF06 | **Testes sem API Real (novo):** os testes automatizados não devem chamar o Gemini nem depender de cota ou de chave | Em andamento |
 | RNF07 | **Rastreabilidade (novo):** mudanças significativas devem estar vinculadas a uma issue ou MR | Em andamento |
 
 ## 3. Controle de Mudanças (Módulo 2)
 
-| ID | Mudança | Motivo | Impacto | Responsável | 
-| :--- | :--- | :--- | :--- | :--- | 
+| ID | Mudança | Motivo | Impacto | Responsável |
+| :--- | :--- | :--- | :--- | :--- |
 | RF03 | "Sob nenhuma hipótese" trocado por ajuda graduada com limites | Alinhar o requisito à proposta de ajuda graduada do M2 | Muda o prompt e os testes de prompt | Vitor |
 | RF05 | Novo: níveis de dica | Transformar a abordagem pedagógica em critério testável | Define a estrutura do System Prompt | Vitor |
 | RF06 | Novo: reiniciar conversa | Endpoint `DELETE /api/chat` já existe | Permite testar conversas do zero | Flávio |
@@ -40,6 +39,7 @@ Documento atualizado no Módulo 2. Mudanças relevantes também são registradas
 | RF08 | Novo: resistência a burla | Exigência do M2 e risco RP01 | Exige testes adversariais | Vitor |
 | RF09 | Novo: prompt externo | Facilitar ajustes e versionamento | O prompt deixa de depender de recompilação | Flávio |
 | RNF02 | Detalhamento: variável mascarada e protegida | Configuração feita no GitLab | Chave não aparece em logs nem na branch comum | Carlos |
+| RNF02 | Reforço: conferir arquivos de configuração antes do merge | Chave encontrada no `application.yaml` | Revisão de MRs passa a verificar o arquivo | Carlos |
 | RNF03 | "Alta disponibilidade" trocada por uso simultâneo | Termo não verificável e risco real no histórico | Exige histórico por sessão | Carlos |
 | RNF04 | Novo: integração contínua | Pipeline de compilação e testes criado | Falhas aparecem antes do merge | Carlos |
 | RNF05 | Novo: ambiente reproduzível | Exigência do M2 | README atualizado | Carlos |

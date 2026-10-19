@@ -1,0 +1,17 @@
+# Changelog — ByTsun
+
+Histórico de mudanças relevantes do Módulo 2. Cada entrada registra a mudança, o motivo, o impacto e o responsável. O vínculo com cada mudança pode ser consultado nas Issues e Merge Requests do GitLab.
+
+| Mudança | Motivo | Impacto | Responsável |
+| :--- | :--- | :--- | :--- |
+| Variável `GEMINI_API_KEY` criada no GitLab como mascarada e protegida | Permitir o pipeline sem expor a chave | Chave disponível só em branches protegidas e oculta nos logs | Carlos |
+| Remoção do `CommandLineRunner` da classe principal e valor padrão `${GEMINI_API_KEY:}` | O `contextLoads` chamava a API real e quebrava sem chave | Testes passam a rodar sem chamar o Gemini | Carlos |
+| Criação do `.gitlab-ci.yml` com os jobs `compilar` e `testar` | Automatizar compilação e testes | Falhas aparecem antes do merge | Carlos |
+| Instalação do JDK 21 em pasta do runner (shell executor com Java 17) | Compilação falhava com `release version 21 not supported` | Pipeline usa Java 21 sem alterar o servidor | Carlos |
+| `GeminiService` com histórico, janela de 5 turnos, retries e remoção da mensagem pendente em falha | Manter contexto e tolerar falhas da API | Conversa contínua e menos erros para o usuário | Flávio |
+| Exceções específicas, `GlobalExceptionHandler` e timeouts no cliente Gemini | Respostas de erro claras e padronizadas | Erros 400, 401/403, 429 e 503 tratados | Flávio |
+| Criação de `docs/API_ROUTES.md` | Orientar a integração do Frontend | Contrato da API documentado | Flávio |
+| Criação de `SYSTEM_PROMPT.md`, `CASOS_DE_TESTE_PROMPT.md` e documentos de persona e dicas progressivas | Transformar a ideologia pedagógica em prompt e validação | Define o comportamento da ByTsun | Vitor |
+| Atualização de `RISCOS_E_COMUNICACAO.md` e `REQUISITOS.md` | Refletir o estado do M2 | Riscos com dono, gatilho e contingência; requisitos com controle de mudanças | Carlos |
+| Atualização do `README.md` com stack, execução local, protótipo e CI/CD | Ambiente reproduzível (M2) | Qualquer integrante consegue rodar o projeto | Carlos |
+| Chave da API encontrada em texto aberto no `application.yaml`; chave revogada e arquivo restaurado para `${GEMINI_API_KEY:}` | Violação do RNF02 | Chave antiga inutilizada; riscos RT05 e requisito RNF02 revisados | Carlos |

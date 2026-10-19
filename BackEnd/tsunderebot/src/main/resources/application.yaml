@@ -4,4 +4,4 @@ spring:
 
 gemini:
   api-url: "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent"
-  api-key: AQ.Ab8RN6J_7pLIhvvuP_hhmwz_IthAaqy5Gdj2MPuA4HKz6kIt2Q
+  api-key: ${GEMINI_API_KEY:}
