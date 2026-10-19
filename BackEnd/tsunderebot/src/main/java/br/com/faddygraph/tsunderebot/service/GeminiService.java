@@ -20,6 +20,7 @@ public class GeminiService {
 
     private static final Logger log = LoggerFactory.getLogger(GeminiService.class);
     private static final int MAX_TENTATIVAS = 4;
+    private static final int MAX_TURNOS = 5; // Limite máximo de turnos (3 a 5 turnos)
 
     private final GeminiApiClient apiClient;
     private final SystemInstructionRequest systemInstruction;
@@ -35,7 +36,12 @@ public class GeminiService {
     }
 
     public String conversar(String mensagemUsuario) {
+        // Adiciona a mensagem do aluno ao histórico
         historico.add(new ContentRequest("user", List.of(new PartRequest(mensagemUsuario))));
+
+        // Garante que a janela mantenha no máximo o número de turnos definidos (cada turno = user + model)
+        limparHistoricoExcedente();
+
         var request = new GeminiRequest(systemInstruction, new ArrayList<>(historico));
 
         GeminiResponse response = null;
@@ -58,14 +64,14 @@ public class GeminiService {
 
             } catch (GeminiAuthenticationException e) {
                 log.error("Erro de autenticação detetado. Abortando retries.");
-                historico.remove(historico.size() - 1);
+                removerUltimaMensagemUsuario();
                 throw e;
             } catch (GeminiException e) {
                 log.warn("Falha na tentativa {} ({}). Motivo: {}", tentativa, e.getClass().getSimpleName(), e.getMessage());
 
                 if (tentativa == MAX_TENTATIVAS) {
                     log.error("Todas as {} tentativas esgotadas. Desistindo.", MAX_TENTATIVAS);
-                    historico.remove(historico.size() - 1);
+                    removerUltimaMensagemUsuario();
                     throw e;
                 }
 
@@ -81,9 +87,25 @@ public class GeminiService {
         }
 
         String respostaBot = response.candidates().get(0).content().parts().get(0).text();
+
+        // Adiciona a resposta da Bytsun ao histórico
         historico.add(new ContentRequest("model", List.of(new PartRequest(respostaBot))));
 
         return respostaBot;
+    }
+
+    private void limparHistoricoExcedente() {
+        // Cada turno completo possui 2 mensagens (1 do usuário + 1 do modelo)
+        int maxMensagens = MAX_TURNOS * 2;
+        while (historico.size() > maxMensagens) {
+            historico.remove(0); // Remove a mais antiga para manter a alternância correta
+        }
+    }
+
+    private void removerUltimaMensagemUsuario() {
+        if (!historico.isEmpty() && "user".equals(historico.get(historico.size() - 1).role())) {
+            historico.remove(historico.size() - 1);
+        }
     }
 
     public void limparHistorico() {

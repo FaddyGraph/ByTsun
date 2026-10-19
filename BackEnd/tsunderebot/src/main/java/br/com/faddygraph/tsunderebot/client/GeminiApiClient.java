@@ -25,8 +25,8 @@ public class GeminiApiClient {
         this.properties = properties;
 
         SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
-        requestFactory.setConnectTimeout((int) Duration.ofSeconds(3).toMillis());
-        requestFactory.setReadTimeout((int) Duration.ofSeconds(8).toMillis()); // Timeout rápido por tentativa
+        requestFactory.setConnectTimeout((int) Duration.ofSeconds(5).toMillis());
+        requestFactory.setReadTimeout((int) Duration.ofSeconds(25).toMillis()); // Timeout rápido por tentativa
 
         this.restClient = RestClient.builder()
                 .requestFactory(requestFactory)
