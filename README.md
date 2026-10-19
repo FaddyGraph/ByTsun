@@ -54,6 +54,65 @@ A ByTsun não deve:
 
 O projeto usa o pipeline do GitLab, definido no arquivo `.gitlab-ci.yml` na raiz do repositório. A cada push, o pipeline compila a aplicação Spring Boot e executa os testes automatizados.
 
+## Execução Local
+
+### Pré-requisitos
+
+- Java 21;
+- Maven (ou use o `mvnw` incluído em `BackEnd/tsunderebot/`);
+- Uma chave da API do Gemini, gerada no [Google AI Studio](https://aistudio.google.com/).
+
+### Passo a passo
+
+1. Clone o repositório e entre na pasta do Backend:
+
+```bash
+git clone <url-do-repositorio>
+cd flamagavi/BackEnd/tsunderebot
+```
+
+2. Defina a variável `GEMINI_API_KEY` (veja a seção de CI/CD).
+
+3. Inicie a aplicação:
+
+```bash
+./mvnw spring-boot:run
+# Windows: mvnw.cmd spring-boot:run
+```
+
+A API sobe em `http://localhost:8080`. Sem a chave, a aplicação inicia normalmente, mas as chamadas ao Gemini falham.
+
+Para rodar os testes: `./mvnw test`.
+
+## Execução do Protótipo (ALTERAR DPS QUE O GABRIEL FINALIZAR)
+
+Com o Backend rodando, o chat é feito pela API REST:
+
+| Método | Rota | Descrição |
+| :--- | :--- | :--- |
+| `POST` | `/api/chat` | Envia uma mensagem e recebe a resposta da ByTsun |
+| `DELETE` | `/api/chat` | Limpa o histórico da conversa (retorna 204) |
+
+O corpo do `POST` é um JSON com o campo `texto`:
+
+```bash
+curl -X POST http://localhost:8080/api/chat \
+  -H "Content-Type: application/json" \
+  -d '{"texto": "Meu programa em C está em loop infinito no while."}'
+```
+
+No PowerShell:
+
+```powershell
+Invoke-RestMethod -Method Post -Uri http://localhost:8080/api/chat `
+  -ContentType "application/json" `
+  -Body '{"texto": "Meu programa em C está em loop infinito no while."}'
+```
+
+O histórico fica em memória enquanto a aplicação está rodando. Para testar o contexto entre turnos, envie duas ou três mensagens seguidas sobre o mesmo problema e observe se a ByTsun continua a conversa sem recomeçar. O `DELETE` reinicia a conversa.
+
+A interface web fica em `FrontEnd/tsunbot.html`.
+
 ### Etapas do pipeline
 
 | Etapa | Job | O que faz |
