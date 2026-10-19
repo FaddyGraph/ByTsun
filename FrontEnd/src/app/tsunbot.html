@@ -1,0 +1,112 @@
+<div class="chat-shell">
+  <!-- Header -->
+  <header class="chat-header">
+    <div class="brand">
+      <div class="avatar" aria-hidden="true">
+        <span class="avatar-eyes">•ᴗ•</span>
+      </div>
+
+      <div class="brand-meta">
+        <div class="brand-name">
+          ByTsun
+          <span class="badge" [class.isTyping]="assistantStatus === 'typing'">
+            {{ getStatusLabel() }}
+          </span>
+        </div>
+
+        <div class="brand-subtitle">
+          🧁 Cozy Kawaii • Aprendizado em pequenos passos
+        </div>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <div class="status-pill" [ngClass]="getStatusClass()">
+        <span class="dot" aria-hidden="true"></span>
+        <span class="label">{{ getStatusLabel() }}</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Chat Window -->
+  <main class="chat-window" aria-label="Histórico de mensagens">
+    <div class="messages">
+      <!-- Mensagens (base visual; renderização futura de Markdown/código entra depois) -->
+      <ng-container *ngFor="let msg of messages; trackBy: trackById">
+        <section
+          class="message"
+          [ngClass]="{
+            fromUser: msg.role === 'user',
+            fromAssistant: msg.role === 'assistant'
+          }"
+        >
+          <div class="bubble">
+            <div class="bubble-content">
+              {{ msg.content }}
+            </div>
+          </div>
+
+          <div class="meta">
+            <div class="mini-avatar" *ngIf="msg.role === 'assistant'" aria-hidden="true">
+              ✦
+            </div>
+          </div>
+        </section>
+      </ng-container>
+
+      <!-- Placeholder quando vazio -->
+      <div class="empty-state" *ngIf="messages.length === 0">
+        <div class="empty-illustration">🍰</div>
+        <div class="empty-title">Vamos estudar?</div>
+        <div class="empty-subtitle">
+          Envie uma dúvida ou um trecho de código — eu preparo o layout da conversa por aqui.
+        </div>
+      </div>
+
+      <!-- Indicador de "digitando" (visual) -->
+      <div class="typing-row" *ngIf="assistantStatus === 'typing'">
+        <div class="typing-badge">
+          <span class="typing-dots" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </span>
+          <span class="typing-text">ByTsun está digitando...</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Input Footer -->
+  <footer class="chat-footer">
+    <div class="input-area">
+      <!-- Campo texto principal -->
+      <div class="field">
+        <label class="sr-only" for="userText">Digite sua dúvida</label>
+        <textarea
+          id="userText"
+          class="textarea"
+          rows="1"
+          placeholder="Digite sua dúvida aqui..."
+          [(ngModel)]="userInput"
+        ></textarea>
+      </div>
+
+      <!-- Área expansível para código (estrutura somente) -->
+      <div class="field code-field">
+        <label class="code-label">
+          <span>📎 Trecho de código (opcional)</span>
+        </label>
+        <textarea
+          class="textarea code-textarea"
+          rows="3"
+          placeholder="Cole o código-fonte aqui..."
+          [(ngModel)]="codeInput"
+        ></textarea>
+      </div>
+
+      <!-- Botões/ações serão adicionados na próxima entrega -->
+      <div class="actions-placeholder" aria-hidden="true">
+        <div class="fake-button"></div>
+      </div>
+    </div>
+  </footer>
+</div>
