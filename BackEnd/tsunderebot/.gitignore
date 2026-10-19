@@ -31,3 +31,17 @@ build/
 
 ### VS Code ###
 .vscode/
+*.code-workspace
+
+### Angular ###
+node_modules/
+dist/
+.angular/
+.sass-cache/
+*.local
+
+### Environment & API Keys (Gemini) ###
+.env
+*.env
+application-local.properties
+application-dev.properties
