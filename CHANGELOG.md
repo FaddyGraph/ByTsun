@@ -15,3 +15,7 @@ Histórico de mudanças relevantes do Módulo 2. Cada entrada registra a mudanç
 | Atualização de `RISCOS_E_COMUNICACAO.md` e `REQUISITOS.md` | Refletir o estado do M2 | Riscos com dono, gatilho e contingência; requisitos com controle de mudanças | Carlos |
 | Atualização do `README.md` com stack, execução local, protótipo e CI/CD | Ambiente reproduzível (M2) | Qualquer integrante consegue rodar o projeto | Carlos |
 | Chave da API encontrada em texto aberto no `application.yaml`; chave revogada e arquivo restaurado para `${GEMINI_API_KEY:}` | Violação do RNF02 | Chave antiga inutilizada; riscos RT05 e requisito RNF02 revisados | Carlos |
+| Correção de `docs/API_ROUTES.md` (`DELETE /api/chat/historico` → `DELETE /api/chat`) | Documento divergia do código | Frontend passa a ter o contrato correto | Carlos |
+| README: remoção de seção duplicada e correção do trecho do Frontend (Angular, ainda sem integração) | README citava `tsunbot.html` e uma stack repetida | Informação fiel ao estado real | Carlos |
+| Riscos e requisitos atualizados com o resultado da auditoria final (RC02 ocorreu; RP05 confirmado; RF08 e RNF06 pendentes) | Refletir o estado real na entrega | Pendências assumidas e documentadas | Carlos |
+| Criação de `docs/AUDITORIA_M2.md` | Registrar a auditoria final e a rastreabilidade | Evidência para a rubrica de GitLab | Carlos |

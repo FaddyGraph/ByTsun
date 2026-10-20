@@ -9,7 +9,7 @@ Este documento destina-se a orientar a integração entre a aplicação Frontend
 3. [Estrutura Padrão de Erros](#estrutura-padrão-de-erros)
 4. [Rotas Disponíveis](#rotas-disponíveis)
    * [POST /api/chat](#1-post-apichat)
-   * [DELETE /api/chat/historico](#2-delete-apichathistorico)
+   * [DELETE /api/chat](#2-delete-apichat)
 
 ---
 
@@ -38,7 +38,7 @@ Em caso de falha na requisição, o servidor retornará um código HTTP adequado
 }
 ```
 
-### Principais Códigos de Erro Trados
+### Principais Códigos de Erro Tratados
 
 | Código HTTP | Descrição do Erro | Causas Comuns |
 | :--- | :--- | :--- |
@@ -93,12 +93,12 @@ Retorna o formato padrão de erro detalhado na seção [Estrutura Padrão de Err
 
 ---
 
-### 2. DELETE `/api/chat/historico`
+### 2. DELETE `/api/chat`
 
 Limpa o histórico de conversas armazenado na sessão do assistente **Bytsun**.
 
 * **Método:** `DELETE`
-* **Endpoint:** `/api/chat/historico`
+* **Endpoint:** `/api/chat`
 * **Parâmetros:** Nenhum
 
 #### Respostas (Responses)

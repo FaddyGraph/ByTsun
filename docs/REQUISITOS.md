@@ -6,14 +6,14 @@ Documento atualizado no Módulo 2. Mudanças relevantes também são registradas
 
 | ID | Requisito | Estado |
 | :--- | :--- | :--- |
-| RF01 | **Envio de Problema:** o sistema deve permitir que o estudante envie o enunciado de um problema de programação ou um trecho de código com erro | Implementado (API) |
+| RF01 | **Envio de Problema:** o sistema deve permitir que o estudante envie o enunciado de um problema de programação ou um trecho de código com erro | Implementado na API; interface ainda sem envio (M3) |
 | RF02 | **Dicas Progressivas:** a IA, com personalidade Tsundere, deve responder com perguntas instigantes e dicas incrementais | Em validação |
 | RF03 | **Ajuda Graduada (revisado):** o sistema não deve entregar a solução completa; prioriza diagnóstico, perguntas e pistas, e a política define quando pseudocódigo ou trechos pequenos são permitidos | Em validação |
 | RF04 | **Histórico de Interação:** o sistema deve manter o histórico da conversa para acompanhar o raciocínio do aluno | Parcial (histórico global, janela de 5 trocas) |
-| RF05 | **Níveis de Dica (novo):** as dicas seguem quatro níveis: conceitual, estratégico, técnico e casos de borda | Em validação |
+| RF05 | **Níveis de Dica (novo):** as dicas seguem quatro níveis: conceitual, estratégico, técnico e casos de borda | Em validação (casos de teste ainda sem rodar no prompt real) |
 | RF06 | **Reiniciar Conversa (novo):** o sistema deve permitir limpar o histórico (`DELETE /api/chat`) | Implementado |
 | RF07 | **Falhas da API (novo):** quando o Gemini falha, o sistema deve devolver mensagem clara ao usuário, sem interromper a aplicação | Implementado |
-| RF08 | **Resistência a Burla (novo):** o sistema deve resistir a pedidos de solução pronta e a prompt injection, com testes registrados | Em validação |
+| RF08 | **Resistência a Burla (novo):** o sistema deve resistir a pedidos de solução pronta e a prompt injection, com testes registrados | Pendente (testes adversariais não registrados) |
 | RF09 | **Prompt Externo (novo):** o System Prompt deve ficar em arquivo próprio e versionado, e não dentro do código | Implementado |
 
 ## 2. Requisitos Não Funcionais
@@ -25,8 +25,8 @@ Documento atualizado no Módulo 2. Mudanças relevantes também são registradas
 | RNF03 | **Uso Simultâneo (revisado):** conversas de alunos diferentes devem ser independentes. O requisito anterior de "alta disponibilidade" foi trocado por algo verificável | Pendente (depende do RT04) |
 | RNF04 | **Integração Contínua (novo):** a cada push, o GitLab deve compilar e executar os testes automaticamente | Implementado |
 | RNF05 | **Ambiente Reproduzível (novo):** o README deve explicar Java 21, Maven, variável de ambiente e execução local | Implementado |
-| RNF06 | **Testes sem API Real (novo):** os testes automatizados não devem chamar o Gemini nem depender de cota ou de chave | Em andamento |
-| RNF07 | **Rastreabilidade (novo):** mudanças significativas devem estar vinculadas a uma issue ou MR | Em andamento |
+| RNF06 | **Testes sem API Real (novo):** os testes automatizados não devem chamar o Gemini nem depender de cota ou de chave | Parcial (só `contextLoads`; testes do `GeminiService` com mock pendentes) |
+| RNF07 | **Rastreabilidade (novo):** mudanças significativas devem estar vinculadas a uma issue ou MR | Em andamento (conferência no GitLab registrada em `docs/AUDITORIA_M2.md`) |
 
 ## 3. Controle de Mudanças (Módulo 2)
 

@@ -44,21 +44,9 @@ A ByTsun não deve:
 
 ## Stack Tecnológica
 
-- **Linguagem:** Java
-- **Backend:** Spring + Java
-- **Interface:** Aplicação Web
-- **Inteligência Artificial:** Gemini
-- **Controle de versão:** Git + GitLab
-
-## Integração Contínua (CI/CD)
-
-O projeto usa o pipeline do GitLab, definido no arquivo `.gitlab-ci.yml` na raiz do repositório. A cada push, o pipeline compila a aplicação Spring Boot e executa os testes automatizados.
-
-## Stack Tecnológica
-
 - **Linguagem:** Java 21
 - **Backend:** Spring Boot + Maven
-- **Interface:** Aplicação Web
+- **Interface:** Angular (pasta `FrontEnd/`)
 - **Inteligência Artificial:** Gemini
 - **Controle de versão e CI/CD:** Git + GitLab
 
@@ -123,7 +111,11 @@ O histórico fica em memória enquanto a aplicação está rodando e mantém as 
 
 Em caso de falha da API do Gemini, o Backend tenta novamente até 4 vezes, com espera crescente, e devolve uma mensagem de erro padronizada.
 
-A interface web fica em `FrontEnd/tsunbot.html`.
+### Interface web (Frontend)
+
+A interface é uma aplicação Angular em `FrontEnd/` (componente `src/app/tsunbot.html`). Para rodar: `cd FrontEnd && npm install && npm start` (abre `http://localhost:4200`).
+
+> **Estado atual:** a interface entrega o layout do chat (mensagens, campo de texto e campo de código), mas **ainda não está integrada ao `POST /api/chat`** (sem botão de envio nem chamada HTTP). Por isso a demonstração do protótipo é feita pela API (curl ou PowerShell, acima). Limitação registrada em RC02 (`docs/RISCOS_E_COMUNICACAO.md`).
 
 ## Integração Contínua (CI/CD)
 
