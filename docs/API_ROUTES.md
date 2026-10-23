@@ -110,3 +110,26 @@ Histórico limpo com sucesso. Não retorna corpo na resposta.
 ##### 500 Internal Error (Erro)
 
 Erro ao tentar redefinir o contexto do histórico na aplicação.
+
+---
+
+## 3. Rotas de Monitoramento (Health Check)
+
+### 3.1. GET /api/health
+Verifica se o servidor Spring Boot está no ar e operacional de forma rápida e leve.
+
+- **Método:** `GET`
+- **Endpoint:** `/api/health`
+- **Respostas:**
+    - **200 OK:** Retorna uma string de confirmação (ex: `OK - ByTsun Backend está operacional!`)
+
+---
+
+### 3.2. GET /api/health/ai
+Realiza uma chamada de diagnóstico testando a comunicação direta com a API externa do Google Gemini.
+
+- **Método:** `GET`
+- **Endpoint:** `/api/health/ai`
+- **Respostas:**
+    - **200 OK:** `OK - IA (Gemini) está online e a responder!`
+    - **503 Service Unavailable:** Retornado caso o Gemini esteja fora do ar, quota esgotada ou ocorra falha de timeout.
