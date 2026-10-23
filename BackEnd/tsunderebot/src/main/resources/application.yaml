@@ -5,3 +5,6 @@ spring:
 gemini:
   api-url: "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent"
   api-key: ${GEMINI_API_KEY:}
+
+cors:
+  allowed-origin: "http://localhost:4200"
