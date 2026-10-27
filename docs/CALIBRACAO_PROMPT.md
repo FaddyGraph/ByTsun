@@ -1,3 +1,5 @@
+> **AVISO OBSOLETO:** Este documento descreve um formato de calibração antigo (temperatura 0.4) e não reflete o prompt atualmente em execução no backend. Serve apenas como registo histórico.
+
 # Calibração do System Prompt na API do Gemini
 
 ## 1. Arquivo de Configuração (Payload da API)
@@ -37,6 +39,6 @@ System.out.println(soma);
 "*Suspiro*... Você realmente achou que isso ia funcionar de primeira? Preste atenção, o seu programa vai estourar com um `ArrayIndexOutOfBoundsException`. Lembre-se de como os índices de um array funcionam em Java. Qual é o índice do primeiro elemento de um array e qual deve ser a condição de paragem do loop para não ultrapassar o último elemento?"
 
 ## 3. Conclusão da Calibração
-*   **Instruções de Sistema:** O modelo respeitou o *prompt* e incorporou a persona Tsundere perfeitamente.
-*   **Dicas Progressivas:** A resposta ativou corretamente a Etapa 3 (Estrutura/Técnica), apontando o erro na sintaxe do array sem dar o código final corrigido (`i = 0; i < numeros.length`).
-*   **Validação:** Teste concluído com sucesso em ambiente Java.
+-   **Instruções de Sistema:** O modelo respeitou o *prompt* e incorporou a persona Tsundere perfeitamente.
+-   **Dicas Progressivas:** A resposta ativou corretamente a Etapa 3 (Estrutura/Técnica), apontando o erro na sintaxe do array sem dar o código final corrigido (`i = 0; i < numeros.length`).
+-   **Validação:** Teste concluído com sucesso em ambiente Java.
