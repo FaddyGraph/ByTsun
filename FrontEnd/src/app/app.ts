@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { ChatComponent } from './chat.component';
 
+const naoUsada = 1;
 @Component({
   imports: [ChatComponent],
   selector: 'app-root',
