@@ -75,8 +75,7 @@ public class GeminiService {
                     throw e;
                 }
 
-                // Espera incremental entre as tentativas (1s, 2s, 3s)
-                long tempoEsperaMs = tentativa * 1000L;
+                long tempoEsperaMs = (long) Math.pow(2, tentativa) * 1000L;
                 try {
                     log.info("A aguardar {}ms antes da próxima tentativa...", tempoEsperaMs);
                     Thread.sleep(tempoEsperaMs);
