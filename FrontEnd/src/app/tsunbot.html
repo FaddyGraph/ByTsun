@@ -32,7 +32,7 @@
   <main class="chat-window" aria-label="Histórico de mensagens">
     <div class="messages">
       <!-- Mensagens (base visual; renderização futura de Markdown/código entra depois) -->
-      <ng-container *ngFor="let msg of messages; trackBy: trackById">
+      @for (msg of messages; track msg.id) {
         <section
           class="message"
           [ngClass]="{
@@ -47,31 +47,35 @@
           </div>
 
           <div class="meta">
-            <div class="mini-avatar" *ngIf="msg.role === 'assistant'" aria-hidden="true">
-              ✦
-            </div>
+            @if (msg.role === 'assistant') {
+              <div class="mini-avatar" aria-hidden="true">✦</div>
+            }
           </div>
         </section>
-      </ng-container>
+      }
 
       <!-- Placeholder quando vazio -->
-      <div class="empty-state" *ngIf="messages.length === 0">
-        <div class="empty-illustration">🍰</div>
-        <div class="empty-title">Vamos estudar?</div>
-        <div class="empty-subtitle">
-          Envie uma dúvida ou um trecho de código — eu preparo o layout da conversa por aqui.
+      @if (messages.length === 0) {
+        <div class="empty-state">
+          <div class="empty-illustration">🍰</div>
+          <div class="empty-title">Vamos estudar?</div>
+          <div class="empty-subtitle">
+            Envie uma dúvida ou um trecho de código — eu preparo o layout da conversa por aqui.
+          </div>
         </div>
-      </div>
+      }
 
       <!-- Indicador de "digitando" (visual) -->
-      <div class="typing-row" *ngIf="assistantStatus === 'typing'">
-        <div class="typing-badge">
-          <span class="typing-dots" aria-hidden="true">
-            <span></span><span></span><span></span>
-          </span>
-          <span class="typing-text">ByTsun está digitando...</span>
+      @if (assistantStatus === 'typing') {
+        <div class="typing-row">
+          <div class="typing-badge">
+            <span class="typing-dots" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </span>
+            <span class="typing-text">ByTsun está digitando...</span>
+          </div>
         </div>
-      </div>
+      }
     </div>
   </main>
 
@@ -92,10 +96,11 @@
 
       <!-- Área expansível para código (estrutura somente) -->
       <div class="field code-field">
-        <label class="code-label">
+        <label class="code-label" for="codeText">
           <span>📎 Trecho de código (opcional)</span>
         </label>
         <textarea
+          id="codeText"
           class="textarea code-textarea"
           rows="3"
           placeholder="Cole o código-fonte aqui..."

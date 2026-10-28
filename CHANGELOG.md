@@ -20,3 +20,5 @@ Histórico de mudanças relevantes do Módulo 2. Cada entrada registra a mudanç
 | Riscos e requisitos atualizados com o resultado da auditoria final (RC02 ocorreu; RP05 confirmado; RF08 e RNF06 pendentes) | Refletir o estado real na entrega | Pendências assumidas e documentadas | Carlos |
 | Criação de `docs/AUDITORIA_M2.md` | Registrar a auditoria final e a rastreabilidade | Evidência para a rubrica de GitLab | Carlos |
 | Aplicação da v1.1 no `DIRETRIZES_PROMPT.md` e alinhamento de documentação (Issue #70 / MR) | Resolver pendência crítica do M2 (risco RP05) de divergência de documentos | Prompt centralizado com regras de níveis, pseudocódigo, burla e incerteza ativas | Vitor |
+| Criação das labels, do board, da milestone "Módulo 3", do template de MR e proteção da `master` | Organizar o Módulo 3 e garantir revisão em todo código | Todo código passa por MR, revisão e pipeline verde | Carlos |
+| Configuração do ESLint e do alvo de testes (Vitest) no Angular e criação dos jobs `lint-front`, `test-front` e `build-front` | O pipeline só cobria o Backend | Erros de lint, build e teste do Front aparecem antes do merge | Carlos |
