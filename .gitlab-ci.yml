@@ -1,6 +1,7 @@
 stages:
-  - build
+  - lint
   - test
+  - build
 
 variables:
   JDK21_HOME: "/home/gitlab-runner/shared_envs/jdk21"
@@ -18,22 +19,27 @@ before_script:
   - export PATH="$JAVA_HOME/bin:$PATH"
   - java -version
 
-compilar:
-  stage: build
+lint-back:
+  stage: lint
   script:
-    - mvn $MAVEN_CLI_OPTS compile
+    - mvn $MAVEN_CLI_OPTS checkstyle:check
 
 testar:
   stage: test
   script:
-    - |
-      if [ -n "$GEMINI_API_KEY" ]; then
-        echo "GEMINI_API_KEY disponivel (${#GEMINI_API_KEY} caracteres)"
-      else
-        echo "AVISO: GEMINI_API_KEY indisponivel (esperado fora de branches protegidas)"
-      fi
+    - echo "Rodando testes unitarios e de integracao..."
     - mvn $MAVEN_CLI_OPTS test
   artifacts:
     when: always
     reports:
       junit: BackEnd/tsunderebot/target/surefire-reports/TEST-*.xml
+
+build-back:
+  stage: build
+  script:
+    - echo "Gerando artefato .jar sem rodar os testes novamente..."
+    - mvn $MAVEN_CLI_OPTS package -DskipTests
+  artifacts:
+    paths:
+      - BackEnd/tsunderebot/target/*.jar
+    expire_in: 1 week
