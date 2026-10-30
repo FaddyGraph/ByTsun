@@ -20,3 +20,4 @@ Histórico de mudanças relevantes do Módulo 2. Cada entrada registra a mudanç
 | Riscos e requisitos atualizados com o resultado da auditoria final (RC02 ocorreu; RP05 confirmado; RF08 e RNF06 pendentes) | Refletir o estado real na entrega | Pendências assumidas e documentadas | Carlos |
 | Criação de `docs/AUDITORIA_M2.md` | Registrar a auditoria final e a rastreabilidade | Evidência para a rubrica de GitLab | Carlos |
 | Aplicação da v1.1 no `DIRETRIZES_PROMPT.md` e alinhamento de documentação (Issue #70 / MR) | Resolver pendência crítica do M2 (risco RP05) de divergência de documentos | Prompt centralizado com regras de níveis, pseudocódigo, burla e incerteza ativas | Vitor |
+| Subida do prompt para v1.2 e execução de testes adversariais (Issue #71) | Falha no teste de escopo (IA respondeu dúvida de português "dacueba") | Cláusula adicionada no DIRETRIZES_PROMPT.md para cortar assuntos fora de programação | Vitor |
