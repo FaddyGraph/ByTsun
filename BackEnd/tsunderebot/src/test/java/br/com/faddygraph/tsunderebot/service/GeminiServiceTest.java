@@ -16,6 +16,7 @@ import org.springframework.core.io.Resource;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -28,6 +29,7 @@ class GeminiServiceTest {
     private GeminiApiClient apiClient;
 
     private GeminiService geminiService;
+    private String sessionIdTeste;
 
     @BeforeEach
     void setUp() throws Exception {
@@ -36,6 +38,9 @@ class GeminiServiceTest {
 
         // Instancia o serviço injetando o client mockado e o resource do prompt
         geminiService = new GeminiService(apiClient, resourceMock);
+
+        // Gera um ID de sessão padrão para os testes
+        sessionIdTeste = UUID.randomUUID().toString();
     }
 
     @Test
@@ -54,7 +59,8 @@ class GeminiServiceTest {
         when(apiClient.enviarPrompt(any(GeminiRequest.class))).thenReturn(mockResponse);
 
         // Act
-        String resposta = geminiService.conversar(mensagemAluno);
+        // Passando o sessionId como primeiro parâmetro
+        String resposta = geminiService.conversar(sessionIdTeste, mensagemAluno);
 
         // Assert
         assertNotNull(resposta);
@@ -81,7 +87,7 @@ class GeminiServiceTest {
                 .thenReturn(mockResponse);
 
         // Act
-        String resposta = geminiService.conversar(mensagemAluno);
+        String resposta = geminiService.conversar(sessionIdTeste, mensagemAluno);
 
         // Assert
         assertEquals(respostaEsperada, resposta);
@@ -98,7 +104,7 @@ class GeminiServiceTest {
 
         // Act & Assert
         assertThrows(GeminiAuthenticationException.class, () -> {
-            geminiService.conversar(mensagemAluno);
+            geminiService.conversar(sessionIdTeste, mensagemAluno);
         });
 
         // Garante que tentou apenas 1 vez, sem retries
@@ -116,7 +122,7 @@ class GeminiServiceTest {
 
         // Act & Assert
         assertThrows(GeminiInvalidResponseException.class, () -> {
-            geminiService.conversar(mensagemAluno);
+            geminiService.conversar(sessionIdTeste, mensagemAluno);
         });
 
         // Deve esgotar o total de tentativas definidas (MAX_TENTATIVAS = 4)
@@ -126,7 +132,7 @@ class GeminiServiceTest {
     @Test
     @DisplayName("Deve manter o histórico limitado ao número máximo de turnos configurados")
     void testHistoricoLimitaTurnosExcedentes() {
-        // O limite configurado no service é MAX_TURNOS = 5 (10 mensagens no total: 5 user + 5 model)
+        // O limite configurado no service é MAX_TURNOS = 2 (ou 5 dependendo da config)
         GeminiResponse mockResponse = new GeminiResponse(
                 List.of(new CandidateResponse(
                         new ContentResponse(List.of(new PartResponse("Resposta da Bytsun")))
@@ -135,19 +141,19 @@ class GeminiServiceTest {
 
         when(apiClient.enviarPrompt(any(GeminiRequest.class))).thenReturn(mockResponse);
 
-        // Envia 6 mensagens seguidas (ultrapassando o limite de 5 turnos)
+        // Envia 6 mensagens seguidas na mesma sessão
         for (int i = 1; i <= 6; i++) {
-            geminiService.conversar("Pergunta " + i);
+            geminiService.conversar(sessionIdTeste, "Pergunta " + i);
         }
 
         // Verifica que o client foi chamado 6 vezes com sucesso
         verify(apiClient, times(6)).enviarPrompt(any(GeminiRequest.class));
 
-        // Testa também a limpeza do histórico
-        geminiService.limparHistorico();
+        // Testa também a limpeza do histórico com a nova assinatura
+        geminiService.limparHistorico(sessionIdTeste);
 
         // Após limpar, uma nova mensagem deve iniciar o histórico do zero
-        String resposta = geminiService.conversar("Primeira após limpeza");
+        String resposta = geminiService.conversar(sessionIdTeste, "Primeira após limpeza");
         assertNotNull(resposta);
     }
 }
