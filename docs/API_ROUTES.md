@@ -4,12 +4,12 @@ Este documento destina-se a orientar a integração entre a aplicação Frontend
 
 ## Sumário
 
-1. [Visão Geral](#visão-geral)
-2. [Endereço Base (Base URL)](#endereço-base-base-url)
-3. [Estrutura Padrão de Erros](#estrutura-padrão-de-erros)
-4. [Rotas Disponíveis](#rotas-disponíveis)
-    - [POST /api/chat](#1-post-apichat)
-    - [DELETE /api/chat/{sessionId}](#2-delete-apichatsessionid)
+1. [Visão Geral](#1-visão-geral)
+2. [Endereço Base (Base URL)](#2-endereço-base-base-url)
+3. [Estrutura Padrão de Erros](#3-estrutura-padrao-de-erros)
+4. [Rotas Disponíveis](#4-rotas-disponiveis)
+    - [POST /api/chat](#41-post-apichat)
+    - [DELETE /api/chat/{sessionId}](#42-delete-apichatsessionid)
 5. [Rotas de Monitoramento (Health Check)](#5-rotas-de-monitoramento-health-check)
     - [GET /api/health](#51-get-apihealth)
     - [GET /api/health/ai](#52-get-apihealthai)
@@ -34,12 +34,14 @@ Toda a comunicação com o backend é realizada via **HTTP/REST**, utilizando o 
 
 Em caso de falha na requisição, o servidor retornará um código HTTP adequado acompanhado por um corpo JSON padronizado (`ErrorResponse`):
 
+**Exemplo de resposta de erro (400 Bad Request):**
+
 ```json
 {
   "timestamp": "2026-10-12T17:00:00.000000",
-  "status": 429,
-  "error": "Too Many Requests",
-  "message": "Limite de requisições excedido (Quota esgotada no plano gratuito do Gemini)."
+  "status": 400,
+  "error": "Validação Falhou (Bad Request)",
+  "message": "O texto excede o limite máximo de 4000 caracteres."
 }
 ```
 
@@ -47,11 +49,11 @@ Em caso de falha na requisição, o servidor retornará um código HTTP adequado
 
 | Código HTTP | Descrição do Erro | Causas Comuns |
 |---|---|---|
-| **400 Bad Request** | Requisição Inválida | Corpo da requisição malformado ou campos obrigatórios ausentes. |
+| **400 Bad Request** | Requisição Inválida | Corpo da requisição malformado, texto vazio ou limite de 4000 caracteres excedido. |
 | **401 / 403 Unauthorized** | Não Autorizado | Chave de API do serviço de IA ausente ou inválida no servidor. |
 | **429 Too Many Requests** | Cota Excedida | Limite de requisições do modelo excedido temporariamente. |
 | **500 Internal Error** | Erro Interno | Falha inesperada ou erro de processamento interno no backend. |
-| **503 Unavailable** | Serviço Indisponível | O serviço de IA/Gemini encontra-se temporariamente sobrecarregado. |
+| **503 / 504 Service Unavailable / Gateway Timeout** | Serviço Indisponível | O serviço de IA/Gemini encontra-se temporariamente sobrecarregado ou ocorreu um timeout. |
 
 ---
 
@@ -60,6 +62,8 @@ Em caso de falha na requisição, o servidor retornará um código HTTP adequado
 ### 4.1. POST `/api/chat`
 
 Envia uma mensagem do usuário para o assistente **Bytsun** e retorna a resposta gerada com a sua personalidade Tsundere.
+
+O backend aplica **sanitização de entrada**, removendo caracteres de controle ocultos, e impõe limites de tamanho às mensagens.
 
 O backend irá gerar e devolver um novo `sessionId` na primeira requisição. O Frontend deve guardar esse ID e enviá-lo nas chamadas seguintes para manter o contexto da conversa.
 
@@ -70,9 +74,9 @@ O backend irá gerar e devolver um novo `sessionId` na primeira requisição. O 
 
 #### Corpo da Requisição (Request Body)
 
-| Campo | Tipo | Obrigatório | Descrição |
+| Campo | Tipo | Obrigatório | Descrição e Limites |
 |---|---|---|---|
-| `texto` | String | Sim | Mensagem enviada pelo usuário ao chat. |
+| `texto` | String | **Sim** | Mensagem enviada pelo usuário ao chat. Não pode ser vazia e está limitada a um máximo de 4000 caracteres. |
 | `sessionId` | String | Não | Identificador da sessão atual (UUID). Se não enviado, um novo será gerado. |
 
 #### Exemplo de Requisição (Primeira Mensagem, sem ID)
@@ -105,15 +109,17 @@ Retorna a resposta textual gerada pelo Bytsun e o ID da sessão correspondente.
 }
 ```
 
-##### 400 / 401 / 429 / 500 / 503 (Erro)
+##### 400 / 401 / 429 / 500 / 503 / 504 (Erro)
 
-Retorna o formato padrão de erro detalhado na seção [Estrutura Padrão de Erros](#3-estrutura-padrão-de-erros).
+Retorna o formato padrão de erro detalhado na seção [Estrutura Padrão de Erros](#3-estrutura-padrao-de-erros).
 
 ---
 
 ### 4.2. DELETE `/api/chat/{sessionId}`
 
-Limpa o histórico de conversas armazenado exclusivamente na sessão informada, encerrando o contexto. Sessões inativas por mais de 60 minutos são expiradas automaticamente pelo servidor para liberar memória.
+Limpa o histórico de conversas armazenado exclusivamente na sessão informada, encerrando o contexto.
+
+Sessões inativas por mais de 60 minutos são expiradas automaticamente pelo servidor para liberar memória.
 
 - **Método:** `DELETE`
 - **Endpoint:** `/api/chat/{sessionId}`
@@ -143,13 +149,15 @@ Verifica se o servidor Spring Boot está no ar e operacional de forma rápida e 
 
 #### Respostas
 
-- **200 OK:** Retorna uma string de confirmação (exemplo: `OK - ByTsun Backend está operacional!`).
+- **200 OK:** Retorna uma *string* de confirmação (exemplo: `OK - ByTsun Backend está operacional!`).
 
 ---
 
 ### 5.2. GET `/api/health/ai`
 
-Realiza uma chamada de diagnóstico testando a comunicação direta com a API externa do Google Gemini. A sessão de teste gerada é limpa da memória imediatamente após a verificação.
+Realiza uma chamada de diagnóstico testando a comunicação direta com a API externa do Google Gemini.
+
+A sessão de teste gerada é limpa da memória imediatamente após a verificação.
 
 - **Método:** `GET`
 - **Endpoint:** `/api/health/ai`
