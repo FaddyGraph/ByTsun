@@ -1,0 +1,100 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+$mono: ui-monospace, 'Cascadia Code', 'Fira Code', Consolas, 'Courier New', monospace;
+
+.md-block {
+  margin: 0 0 8px;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.md-paragraph {
+  white-space: pre-wrap; /* preserva quebras de linha e ASCII art */
+  overflow-wrap: anywhere; /* texto longo nunca estoura o balão */
+}
+
+.md-list {
+  padding-left: 22px;
+
+  li {
+    margin: 2px 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.md-inline-code {
+  font-family: $mono;
+  font-size: 0.92em;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: rgba(59, 43, 74, 0.1);
+  overflow-wrap: anywhere;
+}
+
+.md-code {
+  border-radius: 12px;
+  background: #2b2038;
+  color: #f4eaff;
+  border: 1px solid rgba(155, 124, 255, 0.3);
+  overflow: hidden;
+  max-width: 100%;
+
+  .md-code-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 10px;
+    font-size: 11.5px;
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .md-code-lang {
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    opacity: 0.85;
+  }
+
+  pre {
+    margin: 0;
+    padding: 10px 12px;
+    overflow-x: auto; /* rolagem horizontal só dentro do bloco */
+    max-width: 100%;
+    font-family: $mono;
+    font-size: 13px;
+    line-height: 1.5;
+    tab-size: 2;
+    white-space: pre;
+  }
+
+  pre:focus-visible {
+    outline: 2px solid #ff7ccf;
+    outline-offset: -2px;
+  }
+}
+
+.md-copy {
+  cursor: pointer;
+  min-height: 28px;
+  padding: 2px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.1);
+  color: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #ff7ccf;
+    outline-offset: 2px;
+  }
+}
