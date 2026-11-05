@@ -5,6 +5,7 @@ stages:
 
 variables:
   JDK21_HOME: "/home/gitlab-runner/shared_envs/jdk21"
+  NODE_HOME: "/home/gitlab-runner/shared_envs/node"
   MAVEN_OPTS: "-Dmaven.repo.local=/home/gitlab-runner/shared_envs/m2-flamagavi"
   MAVEN_CLI_OPTS: "--batch-mode --no-transfer-progress -f BackEnd/tsunderebot/pom.xml"
 
@@ -42,4 +43,52 @@ build-back:
   artifacts:
     paths:
       - BackEnd/tsunderebot/target/*.jar
+    expire_in: 1 week
+
+.front-base:
+  before_script:
+    - |
+      if [ ! -x "$NODE_HOME/bin/node" ]; then
+        echo "=== Instalando Node.js no host do runner ==="
+        mkdir -p "$NODE_HOME"
+        NODE_FILE=$(curl -sSL "https://nodejs.org/dist/latest-v24.x/SHASUMS256.txt" | grep -o 'node-v[0-9.]*-linux-x64\.tar\.gz' | head -1)
+        curl -sSL "https://nodejs.org/dist/latest-v24.x/$NODE_FILE" | tar -xz -C "$NODE_HOME" --strip-components=1
+      fi
+    - export PATH="$NODE_HOME/bin:$PATH"
+    - node --version
+    - npm --version
+    - cd FrontEnd
+    - npm ci --cache .npm --prefer-offline --no-audit --no-fund
+  cache:
+    key:
+      files:
+        - FrontEnd/package-lock.json
+    paths:
+      - FrontEnd/.npm/
+  rules:
+    - changes:
+        - FrontEnd/**/*
+        - .gitlab-ci.yml
+
+lint-front:
+  extends: .front-base
+  stage: lint
+  script:
+    - npm run lint
+    - npm run format:check
+
+test-front:
+  extends: .front-base
+  stage: test
+  script:
+    - npm run test:ci
+
+build-front:
+  extends: .front-base
+  stage: build
+  script:
+    - npm run build
+  artifacts:
+    paths:
+      - FrontEnd/dist/
     expire_in: 1 week
