@@ -46,13 +46,39 @@ public class GeminiService {
         this.systemInstruction = new SystemInstructionRequest(List.of(new PartRequest(promptTexto)));
     }
 
+    // NOVO: Método de Sanitização
+    private String sanitizarTexto(String entrada) {
+        if (entrada == null) return "";
+        // Remove caracteres de controle ASCII que não sejam \t (tab), \n (newline), ou \r (carriage return)
+        // Isso protege contra quebras de JSON ou injeções invisíveis sem estragar o código do aluno
+        return entrada.replaceAll("[\\x00-\\x08\\x0B\\x0C\\x0E-\\x1F]", "").trim();
+    }
+
+    // Método para truncar textos longos nos logs
+    private String truncarTextoLog(String texto) {
+        if (texto == null) return "null";
+        int tamanhoMax = 50;
+        return texto.length() > tamanhoMax ? texto.substring(0, tamanhoMax) + "..." : texto;
+    }
+
     public String conversar(String sessionId, String mensagemUsuario) {
+        String mensagemSanitizada = sanitizarTexto(mensagemUsuario);
+
+        // Log seguro: ID da sessão e texto truncado
+        if (mensagemSanitizada.isBlank()) {
+            throw new IllegalArgumentException("O texto não pode ser vazio ou conter apenas caracteres inválidos.");
+        }
+
+        // Log seguro: ID da sessão e texto truncado
+        log.info("Sessão [{}]: Processando nova mensagem do usuário (Tamanho: {} chars) -> '{}'",
+                sessionId, mensagemSanitizada.length(), truncarTextoLog(mensagemSanitizada));
+
         // Recupera a sessão existente ou cria uma nova se não existir
         ChatSession sessao = sessoes.computeIfAbsent(sessionId, k -> new ChatSession());
         sessao.ultimaInteracao = LocalDateTime.now(); // Renova o tempo de vida
         List<ContentRequest> historicoSessao = sessao.historico;
 
-        historicoSessao.add(new ContentRequest("user", List.of(new PartRequest(mensagemUsuario))));
+        historicoSessao.add(new ContentRequest("user", List.of(new PartRequest(mensagemSanitizada))));
 
         limparHistoricoExcedente(historicoSessao);
 
@@ -75,14 +101,14 @@ public class GeminiService {
                 throw new GeminiInvalidResponseException("A API do Gemini retornou uma resposta sem conteúdo válido.");
 
             } catch (GeminiAuthenticationException e) {
-                log.error("Erro de autenticação detetado. Abortando retries.");
+                log.error("Erro de autenticação detetado na Sessão [{}]. Abortando retries.", sessionId); // LOG ATUALIZADO COM ID
                 removerUltimaMensagemUsuario(historicoSessao);
                 throw e;
             } catch (GeminiException e) {
-                log.warn("Falha na tentativa {} ({}). Motivo: {}", tentativa, e.getClass().getSimpleName(), e.getMessage());
+                log.warn("Falha na tentativa {} ({}) para a Sessão [{}]. Motivo: {}", tentativa, e.getClass().getSimpleName(), sessionId, e.getMessage());
 
                 if (tentativa == MAX_TENTATIVAS) {
-                    log.error("Todas as {} tentativas esgotadas. Desistindo.", MAX_TENTATIVAS);
+                    log.error("Todas as {} tentativas esgotadas para a Sessão [{}]. Desistindo.", MAX_TENTATIVAS, sessionId);
                     removerUltimaMensagemUsuario(historicoSessao);
                     throw e;
                 }
@@ -102,7 +128,7 @@ public class GeminiService {
         return respostaBot;
     }
 
-    // Os métodos auxiliares agora recebem o histórico da sessão específica
+    // Os métodos auxiliares recebem o histórico da sessão específica
     private void limparHistoricoExcedente(List<ContentRequest> historicoSessao) {
         int maxMensagens = MAX_TURNOS * 2;
         while (historicoSessao.size() > maxMensagens) {
@@ -121,7 +147,7 @@ public class GeminiService {
         log.info("Sessão [{}] limpa e encerrada pelo utilizador.", sessionId);
     }
 
-    // Varredura para expirar sessões inativas (Requisito da Issue para evitar vazamento de memória)
+    // Varredura para expirar sessões inativas (Requisito para evitar vazamento de memória)
     @Scheduled(fixedRate = 900000) // Roda a cada 15 minutos
     public void limparSessoesInativas() {
         LocalDateTime limiteInatividade = LocalDateTime.now().minusMinutes(60);
