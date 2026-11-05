@@ -1,6 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { AutoScrollDirective } from './auto-scroll.directive';
+import { MessageContentComponent } from './message-content.component';
 
 type ChatRole = 'user' | 'assistant';
 
@@ -16,7 +18,7 @@ export interface ChatMessage {
 @Component({
   selector: 'app-chat',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, MessageContentComponent, AutoScrollDirective],
   templateUrl: './tsunbot.html',
   styleUrls: ['./chat.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

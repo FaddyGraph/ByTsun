@@ -28,7 +28,7 @@
 
   <!-- Chat Window -->
   <main class="chat-window" aria-label="Histórico de mensagens">
-    <div class="messages">
+    <div class="messages" appAutoScroll>
       <!-- Mensagens (base visual; renderização futura de Markdown/código entra depois) -->
       @for (msg of messages; track msg.id) {
         <section
@@ -40,7 +40,7 @@
         >
           <div class="bubble">
             <div class="bubble-content">
-              {{ msg.content }}
+              <app-message-content [content]="msg.content" />
             </div>
           </div>
 
