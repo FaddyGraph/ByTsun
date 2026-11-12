@@ -20,8 +20,8 @@ $shadow-soft: 0 8px 24px rgba(74, 40, 120, 0.08);
 /* Cores dos Balões */
 $userBubble: #ffd6e7;
 $userBubble-2: #ffe7f3;
-$assistantBubble: #e9dbf5; 
-$assistantBubble-2: #f3e6fc; 
+$assistantBubble: #e9dbf5;
+$assistantBubble-2: #f3e6fc;
 
 $primary: #9b7cff;
 $primary-2: #ff7ccf;
@@ -36,8 +36,7 @@ $primary-2: #ff7ccf;
     radial-gradient(800px 300px at 5% 0%, rgba(155, 124, 255, 0.2), transparent 60%),
     radial-gradient(800px 300px at 95% 0%, rgba(255, 124, 207, 0.16), transparent 60%),
     radial-gradient(800px 300px at 5% 100%, rgba(155, 124, 255, 0.2), transparent 60%),
-    radial-gradient(800px 300px at 95% 100%, rgba(255, 124, 207, 0.16), transparent 60%), 
-    $bg;
+    radial-gradient(800px 300px at 95% 100%, rgba(255, 124, 207, 0.16), transparent 60%), $bg;
   padding: 14px;
   border-radius: 22px;
   box-sizing: border-box;
@@ -148,7 +147,9 @@ $primary-2: #ff7ccf;
       border-radius: 50%;
       background: $primary;
       box-shadow: 0 0 0 6px rgba(155, 124, 255, 0.15);
-      transition: background 200ms ease, box-shadow 200ms ease;
+      transition:
+        background 200ms ease,
+        box-shadow 200ms ease;
     }
 
     .label {
@@ -174,7 +175,10 @@ $primary-2: #ff7ccf;
     font-size: 0.82rem;
     font-weight: 600;
     cursor: pointer;
-    transition: background 0.2s ease, transform 0.1s ease, opacity 0.2s ease;
+    transition:
+      background 0.2s ease,
+      transform 0.1s ease,
+      opacity 0.2s ease;
 
     &:hover:not(:disabled) {
       background: #f3e6fc;
@@ -366,7 +370,8 @@ $primary-2: #ff7ccf;
 }
 
 @keyframes bounceDots {
-  0%, 100% {
+  0%,
+  100% {
     transform: translateY(0);
     opacity: 0.6;
   }
@@ -381,8 +386,8 @@ $primary-2: #ff7ccf;
    ========================================= */
 .chat-footer {
   flex: 0 0 auto;
-  margin-top: 12px; 
-  margin-bottom: 4px; 
+  margin-top: 12px;
+  margin-bottom: 4px;
   z-index: 10;
 
   .input-area {
@@ -391,7 +396,7 @@ $primary-2: #ff7ccf;
     border-radius: 18px;
     box-shadow: $shadow;
     backdrop-filter: blur(12px);
-    
+
     padding: 14px 18px;
     display: flex;
     flex-direction: row;
@@ -450,7 +455,10 @@ $primary-2: #ff7ccf;
   font-weight: 700;
   cursor: pointer;
   box-shadow: 0 4px 12px rgba(216, 156, 246, 0.35);
-  transition: filter 0.2s ease, transform 0.1s ease, opacity 0.2s ease;
+  transition:
+    filter 0.2s ease,
+    transform 0.1s ease,
+    opacity 0.2s ease;
 
   &:hover:not(:disabled) {
     filter: brightness(1.04);
