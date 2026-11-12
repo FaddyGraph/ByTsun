@@ -1,56 +1,132 @@
+import { Component, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { AutoScrollDirective } from './auto-scroll.directive';
+import { ChatService } from './chat.service';
 import { MessageContentComponent } from './message-content.component';
-
-type ChatRole = 'user' | 'assistant';
+import { AutoScrollDirective } from './auto-scroll.directive';
 
 export interface ChatMessage {
-  id: string;
-  role: ChatRole;
+  id: number;
+  role: 'user' | 'assistant';
   content: string;
-
-  // Metadados visuais/estados futuros
-  createdAt?: number;
 }
 
 @Component({
   selector: 'app-chat',
   standalone: true,
-  imports: [CommonModule, FormsModule, MessageContentComponent, AutoScrollDirective],
+  imports: [
+    CommonModule,
+    FormsModule,
+    MessageContentComponent,
+    AutoScrollDirective
+  ],
   templateUrl: './tsunbot.html',
-  styleUrls: ['./chat.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './chat.component.scss'
 })
 export class ChatComponent {
-  // ✅ Preparado para receber status externamente (sem assumir processamento IA)
-  assistantStatus: 'online' | 'typing' = 'online';
+  private readonly chatService = inject(ChatService);
 
-  // ✅ Mensagens (base visual). A lógica real será adicionada depois.
-  messages: ChatMessage[] = [
-    // Mensagens vazias por padrão nesta entrega 1.
-    // Adicione mensagens estáticas apenas se quiser validar layout depois.
-  ];
+  messages = signal<ChatMessage[]>([]);
+  userInput = signal('');
+  sessionId = signal<string | null>(null);
+  carregando = signal(false);
 
-  // ✅ Preparado para título/identidade do cabeçalho
-  assistantName = 'ByTsun';
+  assistantStatus = computed<'online' | 'typing'>(() =>
+    this.carregando() ? 'typing' : 'online'
+  );
 
-  // UI state do input (somente visual/estrutura)
-  userInput = '';
-  codeInput = '';
-
-  // Helpers para o template
-  trackById(_index: number, item: ChatMessage) {
-    return item.id;
+  getStatusLabel(): string {
+    return this.carregando() ? 'Digitando...' : 'Online';
   }
 
-  getStatusLabel() {
-    if (this.assistantStatus === 'typing') return 'Pensando...';
-    return 'Online';
+  getStatusClass(): string {
+    return this.carregando() ? 'typing' : 'online';
   }
 
-  getStatusClass() {
-    return this.assistantStatus === 'typing' ? 'isTyping' : 'isOnline';
+  onEnter(event: Event): void {
+    const keyEvent = event as KeyboardEvent;
+    if (!keyEvent.shiftKey) {
+      keyEvent.preventDefault();
+      this.enviar();
+    }
+  }
+
+  enviar(): void {
+    const textoLimpo = this.userInput().trim();
+
+    if (!textoLimpo || this.carregando()) {
+      return;
+    }
+
+    const backupInput = this.userInput();
+
+    this.messages.update((prev) => [
+      ...prev,
+      {
+        id: Date.now(),
+        role: 'user',
+        content: textoLimpo
+      }
+    ]);
+
+    this.userInput.set('');
+    this.carregando.set(true);
+
+    this.chatService
+      .enviarMensagem({
+        texto: textoLimpo,
+        sessionId: this.sessionId()
+      })
+      .subscribe({
+        next: (res) => {
+          try {
+            if (res?.sessionId) {
+              this.sessionId.set(res.sessionId);
+            }
+            const textoResposta = res?.resposta ?? '';
+            this.messages.update((prev) => [
+              ...prev,
+              {
+                id: Date.now() + 1,
+                role: 'assistant',
+                content: textoResposta
+              }
+            ]);
+          } finally {
+            this.carregando.set(false);
+          }
+        },
+        error: (err: Error) => {
+          this.carregando.set(false);
+          this.messages.update((prev) => prev.slice(0, -1));
+          this.userInput.set(backupInput);
+          setTimeout(() => alert(err.message), 0);
+        }
+      });
+  }
+
+  limparConversa(): void {
+    if (this.carregando()) {
+      return;
+    }
+
+    const currentSession = this.sessionId();
+    if (!currentSession) {
+      this.messages.set([]);
+      return;
+    }
+
+    this.carregando.set(true);
+    this.chatService.limparHistorico(currentSession).subscribe({
+      next: () => {
+        this.messages.set([]);
+        this.sessionId.set(null);
+        this.carregando.set(false);
+      },
+      error: (err: Error) => {
+        this.carregando.set(false);
+        setTimeout(() => alert(err.message), 0);
+      }
+    });
   }
 }
