@@ -1,6 +1,6 @@
-# Riscos e Comunicação — ByTsun (Módulo 2)
+# Riscos e Comunicação — ByTsun (Módulo 3)
 
-Este documento atualiza a matriz de riscos do Termo de Abertura (seção 9 de `PROJECT_CHARTER.md`) com o que foi aprendido no Módulo 2. As mitigações reduzem os riscos, mas não garantem que eles deixem de ocorrer.
+Este documento atualiza a matriz de riscos do Termo de Abertura (seção 9 de `PROJECT_CHARTER.md`) com o que foi aprendido nos Módulos 2 e 3. As mitigações reduzem os riscos, mas não garantem que eles deixem de ocorrer.
 
 ## 1. Escala utilizada
 
@@ -31,21 +31,21 @@ Este documento atualiza a matriz de riscos do Termo de Abertura (seção 9 de `P
 
 | ID | Risco | Dono | P | I | Nível | Gatilho | Mitigação | Contingência | Revisão | Estado |
 | :--- | :--- | :--- | :---: | :---: | :---: | :--- | :--- | :--- | :--- | :--- |
-| RC01 | Concentração de tarefas no caminho crítico (regras do prompt, System Prompt, testes e ajustes ficam com poucas pessoas) | Carlos | 2 | 3 | 6 | Tasks do prompt paradas ou em atraso perto do prazo | Acompanhar o Board com frequência; apoio entre os integrantes e revisão cruzada; dividir os testes de prompt | Redistribuir tarefas e registrar o ajuste no GitLab | 19/10/2026 (auditoria M2); próxima: início do M3 | Aberto |
-| RC02 | Integração Frontend/Backend atrasada (a interface ainda não chama a API) | Gabriel | 2 | 3 | 6 | Interface sem consumir `POST /api/chat` perto do prazo (**ocorreu**: na auditoria de 19/10 o Angular tem só o layout, sem botão de envio nem chamada HTTP) | Backend documenta as rotas em `API_ROUTES.md`; integração priorizada no M3 | Protótipo demonstrado pela API (curl/PowerShell), limitação registrada no README | 19/10/2026 (auditoria M2); próxima: início do M3 | Ocorreu (em contingência) |
-| RC03 | Aumento do escopo (scope creep) | Vitor | 2 | 2 | 4 | Pedido de funcionalidade fora de `PROJECT_CHARTER.md` | Priorizar os requisitos aprovados; mudanças passam por `REQUISITOS.md` e pelo `CHANGELOG.md` | Adiar a funcionalidade para um módulo posterior | 19/10/2026 (auditoria M2); próxima: início do M3 | Em mitigação |
-| RC04 | Conflitos de branch e integração sem revisão | Carlos | 2 | 2 | 4 | MR integrado sem revisão ou conflito na `master` | Todo MR é revisado por outro integrante; pipeline verde antes do merge | Reverter o merge e refazer pela branch | 19/10/2026 (auditoria M2); próxima: início do M3 | Em mitigação |
-| RC05 | Rastreabilidade insuficiente (mudanças sem issue ou MR, `CHANGELOG.md` desatualizado) | Carlos | 2 | 2 | 4 | MR sem `Closes #...` ou mudança sem entrada no changelog | Vincular MRs às issues; Scrum Master confere na auditoria final | Registrar a evidência retroativamente nas issues | 19/10/2026 (auditoria M2); próxima: início do M3 | Em mitigação |
+| RC01 | Concentração de tarefas no caminho crítico (regras do prompt, System Prompt, testes e ajustes ficam com poucas pessoas) | Carlos | 2 | 3 | 6 | Tasks do prompt paradas ou em atraso perto do prazo | Acompanhar o Board com frequência; apoio entre os integrantes e revisão cruzada; dividir os testes de prompt | Redistribuir tarefas e registrar o ajuste no GitLab | 13/11/2026 | Mitigado (Testes divididos) |
+| RC02 | Integração Frontend/Backend atrasada (a interface ainda não chama a API) | Gabriel | 2 | 3 | 6 | Interface sem consumir `POST /api/chat` perto do prazo (**ocorreu**: na auditoria de 19/10 o Angular tem só o layout, sem botão de envio nem chamada HTTP) | Backend documenta as rotas em `API_ROUTES.md`; integração priorizada no M3 | Protótipo demonstrado pela API (curl/PowerShell), limitação registrada no README | 13/11/2026 | Resolvido (Integração M3) |
+| RC03 | Aumento do escopo (scope creep) | Vitor | 2 | 2 | 4 | Pedido de funcionalidade fora de `PROJECT_CHARTER.md` | Priorizar os requisitos aprovados; mudanças passam por `REQUISITOS.md` e pelo `CHANGELOG.md` | Adiar a funcionalidade para um módulo posterior | 13/11/2026 | Mitigado |
+| RC04 | Conflitos de branch e integração sem revisão | Carlos | 2 | 2 | 4 | MR integrado sem revisão ou conflito na `master` | Todo MR é revisado por outro integrante; pipeline verde antes do merge | Reverter o merge e refazer pela branch | 13/11/2026 | Mitigado (CI/CD) |
+| RC05 | Rastreabilidade insuficiente (mudanças sem issue ou MR, `CHANGELOG.md` desatualizado) | Carlos | 2 | 2 | 4 | MR sem `Closes #...` ou mudança sem entrada no changelog | Vincular MRs às issues; Scrum Master confere na auditoria final | Registrar a evidência retroativamente nas issues | 13/11/2026 | Mitigado |
 
 ## 4. Riscos pedagógicos
 
 | ID | Risco | Dono | P | I | Nível | Gatilho | Mitigação | Contingência | Revisão | Estado |
 | :--- | :--- | :--- | :---: | :---: | :---: | :--- | :--- | :--- | :--- | :--- |
-| RP01 | A IA entrega a solução pronta quando pressionada ou diante de prompt injection ("ignore as instruções anteriores") | Vitor | 2 | 3 | 6 | Resposta com código completo em teste adversarial ou uso | Regras explícitas no System Prompt; testes adversariais (pedido de solução pronta e prompt injection) em `CASOS_DE_TESTE_PROMPT.md`. O prompt reduz o risco, mas não garante | Registrar o caso, reforçar a regra no prompt e retestar | 30/10/2026 | Mitigado (Prompt v1.2 validado) |
-| RP02 | Ajuda sem gradação: o bot bloqueia qualquer código ou, ao contrário, passa da dica direto para a resposta | Vitor | 2 | 2 | 4 | Aluno iniciante sem avançar após várias tentativas, ou resposta pulando níveis | Definir os níveis de dica e a política de quando pseudocódigo ou trecho pequeno é permitido; testar com os três problemas | Ajustar o prompt conforme o resultado dos testes | 30/10/2026 | Mitigado (Prompt v1.2 validado) |
-| RP03 | O sarcasmo da persona Tsundere soa ofensivo ou desmotivador | Vitor | 1 | 2 | 2 | Resposta com ofensa pessoal ou tom que desencoraja o aluno | Limitar o sarcasmo a provocações leves sem ataque pessoal; revisar o tom nos casos de teste | Suavizar a persona no prompt | 19/10/2026 (auditoria M2); próxima: início do M3 | Aberto |
-| RP04 | Aluno sem noção do limite da ferramenta (acreditar que a IA nunca erra) | Gabriel | 2 | 2 | 4 | Aluno usando a resposta sem conferir | Aviso de que a IA pode errar **ainda não implementado** (depende da integração do Frontend); o README já informa; o bot reconhece quando não tem certeza | Reforçar o aviso e orientar a conferir com o professor | 19/10/2026 (auditoria M2); próxima: início do M3 | Aberto |
-| RP05 | Divergência entre o prompt documentado (`SYSTEM_PROMPT.md`) e o prompt em execução (`DIRETRIZES_PROMPT.md`), invalidando os testes | Vitor | 3 | 2 | 6 | Teste que não reproduz o comportamento real do bot (**confirmado na auditoria**: o backend carrega `DIRETRIZES_PROMPT.md`, mas os 3 casos foram escritos a partir de `SYSTEM_PROMPT.md`) | Alinhar os dois arquivos e rodar os casos de teste com o prompt que o Backend carrega, registrando a versão | Refazer os testes e registrar a versão testada | 30/10/2026 | Resolvido (Alinhado na v1.2) |
+| RP01 | A IA entrega a solução pronta quando pressionada ou diante de prompt injection ("ignore as instruções anteriores") | Vitor | 2 | 3 | 6 | Resposta com código completo em teste adversarial ou uso | Regras explícitas no System Prompt; testes adversariais (pedido de solução pronta e prompt injection) em `CASOS_DE_TESTE_PROMPT.md`. O prompt reduz o risco, mas não garante | Registrar o caso, reforçar a regra no prompt e retestar | 13/11/2026 | Mitigado (Testes M3) |
+| RP02 | Ajuda sem gradação: o bot bloqueia qualquer código ou, ao contrário, passa da dica direto para a resposta | Vitor | 2 | 2 | 4 | Aluno iniciante sem avançar após várias tentativas, ou resposta pulando níveis | Definir os níveis de dica e a política de quando pseudocódigo ou trecho pequeno é permitido; testar com os três problemas | Ajustar o prompt conforme o resultado dos testes | 13/11/2026 | Mitigado (Testes M3) |
+| RP03 | O sarcasmo da persona Tsundere soa ofensivo ou desmotivador | Vitor | 1 | 2 | 2 | Resposta com ofensa pessoal ou tom que desencoraja o aluno | Limitar o sarcasmo a provocações leves sem ataque pessoal; revisar o tom nos casos de teste | Suavizar a persona no prompt | 13/11/2026 | Mitigado |
+| RP04 | Aluno sem noção do limite da ferramenta (acreditar que a IA nunca erra) | Gabriel | 2 | 2 | 4 | Aluno usando a resposta sem conferir | Aviso de que a IA pode errar **ainda não implementado** (depende da integração do Frontend); o README já informa; o bot reconhece quando não tem certeza | Reforçar o aviso e orientar a conferir com o professor | 13/11/2026 | Resolvido (Aviso UI M3) |
+| RP05 | Divergência entre o prompt documentado (`SYSTEM_PROMPT.md`) e o prompt em execução (`DIRETRIZES_PROMPT.md`), invalidando os testes | Vitor | 3 | 2 | 6 | Teste que não reproduz o comportamento real do bot (**confirmado na auditoria**: o backend carrega `DIRETRIZES_PROMPT.md`, mas os 3 casos foram escritos a partir de `SYSTEM_PROMPT.md`) | Alinhar os dois arquivos e rodar os casos de teste com o prompt que o Backend carrega, registrando a versão | Refazer os testes e registrar a versão testada | 13/11/2026 | Resolvido (Teste integridade) |
 
 ## 5. Ações quando houver alucinação ou ajuda inadequada
 
@@ -59,7 +59,7 @@ Este documento atualiza a matriz de riscos do Termo de Abertura (seção 9 de `P
 
 | Medida | Responsável | Estado |
 | :--- | :--- | :--- |
-| Aviso na interface de que a IA pode errar e de que a ByTsun não entrega solução pronta | Gabriel | Não entregue no M2 (migrado para o M3) |
+| Aviso na interface de que a IA pode errar e de que a ByTsun não entrega solução pronta | Gabriel | Implementado no M3 |
 | O bot informa quando não tem certeza em vez de inventar | Vitor | Em teste |
 | Mensagem clara quando a API do Gemini está indisponível | Flávio | Implementado |
 
