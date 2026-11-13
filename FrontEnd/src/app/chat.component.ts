@@ -14,14 +14,9 @@ export interface ChatMessage {
 @Component({
   selector: 'app-chat',
   standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-    MessageContentComponent,
-    AutoScrollDirective
-  ],
+  imports: [CommonModule, FormsModule, MessageContentComponent, AutoScrollDirective],
   templateUrl: './tsunbot.html',
-  styleUrl: './chat.component.scss'
+  styleUrl: './chat.component.scss',
 })
 export class ChatComponent {
   private readonly chatService = inject(ChatService);
@@ -31,9 +26,7 @@ export class ChatComponent {
   sessionId = signal<string | null>(null);
   carregando = signal(false);
 
-  assistantStatus = computed<'online' | 'typing'>(() =>
-    this.carregando() ? 'typing' : 'online'
-  );
+  assistantStatus = computed<'online' | 'typing'>(() => (this.carregando() ? 'typing' : 'online'));
 
   getStatusLabel(): string {
     return this.carregando() ? 'Digitando...' : 'Online';
@@ -65,8 +58,8 @@ export class ChatComponent {
       {
         id: Date.now(),
         role: 'user',
-        content: textoLimpo
-      }
+        content: textoLimpo,
+      },
     ]);
 
     this.userInput.set('');
@@ -75,7 +68,7 @@ export class ChatComponent {
     this.chatService
       .enviarMensagem({
         texto: textoLimpo,
-        sessionId: this.sessionId()
+        sessionId: this.sessionId(),
       })
       .subscribe({
         next: (res) => {
@@ -89,8 +82,8 @@ export class ChatComponent {
               {
                 id: Date.now() + 1,
                 role: 'assistant',
-                content: textoResposta
-              }
+                content: textoResposta,
+              },
             ]);
           } finally {
             this.carregando.set(false);
@@ -101,7 +94,7 @@ export class ChatComponent {
           this.messages.update((prev) => prev.slice(0, -1));
           this.userInput.set(backupInput);
           setTimeout(() => alert(err.message), 0);
-        }
+        },
       });
   }
 
@@ -126,7 +119,7 @@ export class ChatComponent {
       error: (err: Error) => {
         this.carregando.set(false);
         setTimeout(() => alert(err.message), 0);
-      }
+      },
     });
   }
 }
