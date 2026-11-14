@@ -1,6 +1,8 @@
-import { Component, inject, signal, computed } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { switchMap, timer } from 'rxjs';
 import { ChatService } from './chat.service';
 import { MessageContentComponent } from './message-content.component';
 import { AutoScrollDirective } from './auto-scroll.directive';
@@ -18,22 +20,54 @@ export interface ChatMessage {
   templateUrl: './tsunbot.html',
   styleUrl: './chat.component.scss',
 })
-export class ChatComponent {
+export class ChatComponent implements OnInit {
   private readonly chatService = inject(ChatService);
+  private readonly destroyRef = inject(DestroyRef);
+
+  readonly maxChars = 4000;
 
   messages = signal<ChatMessage[]>([]);
   userInput = signal('');
   sessionId = signal<string | null>(null);
   carregando = signal(false);
+  backendOnline = signal(true);
+  erroMensagem = signal<string | null>(null);
 
-  assistantStatus = computed<'online' | 'typing'>(() => (this.carregando() ? 'typing' : 'online'));
+  charCount = computed(() => this.userInput().length);
+  isNearLimit = computed(
+    () => this.charCount() >= Math.floor(this.maxChars * 0.9) && this.charCount() < this.maxChars,
+  );
+  isAtLimit = computed(() => this.charCount() >= this.maxChars);
+  podeEnviar = computed(
+    () =>
+      !this.carregando() && this.userInput().trim().length > 0 && this.charCount() <= this.maxChars,
+  );
 
-  getStatusLabel(): string {
-    return this.carregando() ? 'Digitando...' : 'Online';
+  ngOnInit(): void {
+    timer(0, 15000)
+      .pipe(
+        switchMap(() => this.chatService.verificarSaude()),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((online) => this.backendOnline.set(online));
   }
 
-  getStatusClass(): string {
-    return this.carregando() ? 'typing' : 'online';
+  getStatusLabel(): string {
+    if (this.carregando()) {
+      return 'Pensando...';
+    }
+    return this.backendOnline() ? 'Online' : 'Offline';
+  }
+
+  onInputChange(value: string): void {
+    this.userInput.set(value);
+    if (this.erroMensagem()) {
+      this.erroMensagem.set(null);
+    }
+  }
+
+  fecharErro(): void {
+    this.erroMensagem.set(null);
   }
 
   onEnter(event: Event): void {
@@ -45,13 +79,24 @@ export class ChatComponent {
   }
 
   enviar(): void {
-    const textoLimpo = this.userInput().trim();
-
-    if (!textoLimpo || this.carregando()) {
+    if (this.carregando()) {
       return;
     }
 
-    const backupInput = this.userInput();
+    const textoBruto = this.userInput();
+    const textoLimpo = textoBruto.trim();
+
+    if (!textoLimpo) {
+      return;
+    }
+
+    if (textoBruto.length > this.maxChars) {
+      this.erroMensagem.set(`O texto excede o limite máximo de ${this.maxChars} caracteres.`);
+      return;
+    }
+
+    this.erroMensagem.set(null);
+    const backupInput = textoBruto;
 
     this.messages.update((prev) => [
       ...prev,
@@ -73,6 +118,7 @@ export class ChatComponent {
       .subscribe({
         next: (res) => {
           try {
+            this.backendOnline.set(true);
             if (res?.sessionId) {
               this.sessionId.set(res.sessionId);
             }
@@ -91,9 +137,12 @@ export class ChatComponent {
         },
         error: (err: Error) => {
           this.carregando.set(false);
+          if (err.message.includes('offline') || err.message.includes('conectar')) {
+            this.backendOnline.set(false);
+          }
           this.messages.update((prev) => prev.slice(0, -1));
           this.userInput.set(backupInput);
-          setTimeout(() => alert(err.message), 0);
+          this.erroMensagem.set(err.message);
         },
       });
   }
@@ -103,7 +152,9 @@ export class ChatComponent {
       return;
     }
 
+    this.erroMensagem.set(null);
     const currentSession = this.sessionId();
+
     if (!currentSession) {
       this.messages.set([]);
       return;
@@ -112,13 +163,17 @@ export class ChatComponent {
     this.carregando.set(true);
     this.chatService.limparHistorico(currentSession).subscribe({
       next: () => {
+        this.backendOnline.set(true);
         this.messages.set([]);
         this.sessionId.set(null);
         this.carregando.set(false);
       },
       error: (err: Error) => {
         this.carregando.set(false);
-        setTimeout(() => alert(err.message), 0);
+        if (err.message.includes('offline') || err.message.includes('conectar')) {
+          this.backendOnline.set(false);
+        }
+        this.erroMensagem.set(err.message);
       },
     });
   }

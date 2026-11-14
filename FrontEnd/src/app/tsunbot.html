@@ -9,9 +9,14 @@
       <div class="brand-meta">
         <div class="brand-name">
           ByTsun
-          <span class="badge" [class.isTyping]="assistantStatus() === 'typing'">
-            {{ getStatusLabel() }}
-          </span>
+          <div
+            class="status-pill"
+            [class.typing]="carregando()"
+            [class.offline]="!backendOnline() && !carregando()"
+          >
+            <span class="dot" aria-hidden="true"></span>
+            <span class="label">{{ getStatusLabel() }}</span>
+          </div>
         </div>
 
         <div class="brand-subtitle">🧁 Cozy Kawaii • Aprendizado em pequenos passos</div>
@@ -27,11 +32,6 @@
       >
         Limpar Conversa
       </button>
-
-      <div class="status-pill" [ngClass]="getStatusClass()">
-        <span class="dot" aria-hidden="true"></span>
-        <span class="label">{{ getStatusLabel() }}</span>
-      </div>
     </div>
   </header>
 
@@ -71,14 +71,14 @@
         </div>
       }
 
-      <!-- Indicador de "digitando" -->
-      @if (assistantStatus() === 'typing') {
-        <div class="typing-row">
+      <!-- Indicador de "Pensando..." -->
+      @if (carregando()) {
+        <div class="typing-row" role="status" aria-live="polite">
           <div class="typing-badge">
             <span class="typing-dots" aria-hidden="true">
               <span></span><span></span><span></span>
             </span>
-            <span class="typing-text">ByTsun está digitando...</span>
+            <span class="typing-text">Pensando...</span>
           </div>
         </div>
       }
@@ -87,6 +87,21 @@
 
   <!-- Input Footer -->
   <footer class="chat-footer">
+    @if (erroMensagem()) {
+      <div class="error-banner" role="alert">
+        <span class="error-icon" aria-hidden="true">⚠️</span>
+        <span class="error-text">{{ erroMensagem() }}</span>
+        <button
+          type="button"
+          class="error-close"
+          (click)="fecharErro()"
+          aria-label="Fechar aviso de erro"
+        >
+          ✕
+        </button>
+      </div>
+    }
+
     <div class="input-area">
       <div class="field">
         <label class="sr-only" for="userText">Digite sua dúvida</label>
@@ -94,22 +109,27 @@
           id="userText"
           class="textarea"
           rows="2"
+          [attr.maxlength]="maxChars"
           placeholder="Digite sua dúvida ou cole seu código aqui... (Enter para enviar, Shift+Enter para quebrar linha)"
           [ngModel]="userInput()"
-          (ngModelChange)="userInput.set($event)"
+          (ngModelChange)="onInputChange($event)"
           (keydown.enter)="onEnter($event)"
           [disabled]="carregando()"
         ></textarea>
+
+        <div
+          class="char-counter"
+          [class.near-limit]="isNearLimit()"
+          [class.at-limit]="isAtLimit()"
+          aria-live="polite"
+        >
+          {{ charCount() }} / {{ maxChars }}
+        </div>
       </div>
 
       <div class="actions">
-        <button
-          type="button"
-          class="btn-send"
-          (click)="enviar()"
-          [disabled]="carregando() || !userInput().trim()"
-        >
-          {{ carregando() ? 'Enviando...' : 'Enviar' }}
+        <button type="button" class="btn-send" (click)="enviar()" [disabled]="!podeEnviar()">
+          {{ carregando() ? 'Pensando...' : 'Enviar' }}
         </button>
       </div>
     </div>
