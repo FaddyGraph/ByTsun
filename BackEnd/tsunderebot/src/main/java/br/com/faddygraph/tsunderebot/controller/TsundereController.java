@@ -46,4 +46,8 @@ public class TsundereController {
         geminiService.limparHistorico(sessionId);
         return ResponseEntity.noContent().build();
     }
+    @GetMapping("/health")
+    public ResponseEntity<java.util.Map<String, String>> health() {
+        return ResponseEntity.ok(java.util.Map.of("status", "UP"));
+    }
 }
