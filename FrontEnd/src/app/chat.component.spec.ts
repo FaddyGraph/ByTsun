@@ -16,7 +16,6 @@ describe('ChatComponent', () => {
     verificarSaude.mockReset();
     verificarSaude.mockReturnValue(of(true));
 
-    // ChatService falso: nenhum teste aqui chama o backend nem a IA de verdade
     await TestBed.configureTestingModule({
       imports: [ChatComponent],
       providers: [
@@ -25,7 +24,6 @@ describe('ChatComponent', () => {
     }).compileComponents();
   });
 
-  /** Cria a tela. Cada teste chama depois de configurar os mocks que precisa. */
   async function iniciar(): Promise<void> {
     fixture = TestBed.createComponent(ChatComponent);
     el = fixture.nativeElement as HTMLElement;
@@ -34,8 +32,9 @@ describe('ChatComponent', () => {
 
   const textarea = () => el.querySelector<HTMLTextAreaElement>('#userText')!;
   const botaoEnviar = () => el.querySelector<HTMLButtonElement>('.btn-send')!;
-  const botaoLimpar = () => el.querySelector<HTMLButtonElement>('.btn-clear')!;
+  const botaoNovaConversa = () => el.querySelector<HTMLButtonElement>('.btn-clear')!;
   const banner = () => el.querySelector('.error-banner');
+  const disclaimer = () => el.querySelector('.ai-disclaimer');
   const statusPill = () => el.querySelector('.status-pill')!;
   const contador = () => el.querySelector('.char-counter')!;
 
@@ -55,6 +54,25 @@ describe('ChatComponent', () => {
     botaoEnviar().click();
     await atualizar();
   }
+
+  describe('aviso fixo e boas-vindas inicial', () => {
+    it('exibe aviso fixo de que a IA pode errar e a ByTsun não entrega solução pronta', async () => {
+      await iniciar();
+
+      expect(disclaimer()).not.toBeNull();
+      expect(disclaimer()?.textContent).toContain('A IA pode errar');
+      expect(disclaimer()?.textContent).toContain('ByTsun não entrega solução pronta');
+    });
+
+    it('exibe mensagem de boas-vindas inicial da ByTsun na tela vazia', async () => {
+      await iniciar();
+
+      const emptyState = el.querySelector('.empty-state');
+      expect(emptyState).not.toBeNull();
+      expect(emptyState?.textContent).toContain('ByTsun');
+      expect(emptyState?.textContent).toContain('passo a passo');
+    });
+  });
 
   describe('envio de mensagem', () => {
     it('mostra a mensagem do aluno e a resposta da ByTsun', async () => {
@@ -163,9 +181,9 @@ describe('ChatComponent', () => {
       expect(botaoEnviar().textContent).toContain('Pensando...');
       expect(el.querySelector('.typing-text')?.textContent).toContain('Pensando...');
       expect(statusPill().textContent).toContain('Pensando...');
-      expect(botaoLimpar().disabled).toBe(true);
+      expect(botaoNovaConversa().disabled).toBe(true);
 
-      fixture.componentInstance.enviar(); // tentativa de duplo envio
+      fixture.componentInstance.enviar();
       expect(enviarMensagem).toHaveBeenCalledTimes(1);
 
       resposta.next({ resposta: 'Pronto', sessionId: 's1' });
@@ -259,7 +277,6 @@ describe('ChatComponent', () => {
         throwError(() => new Error('Sem conexão: a ByTsun está offline?')),
       );
       await iniciar();
-      // espera a 1ª verificação de saúde acontecer, para ela não sobrescrever o resultado
       await vi.waitFor(() => expect(verificarSaude).toHaveBeenCalled());
 
       await enviarTexto('Pergunta');
@@ -268,13 +285,33 @@ describe('ChatComponent', () => {
     });
   });
 
-  describe('limpar conversa', () => {
+  describe('nova conversa (limpar histórico com confirmação)', () => {
     it('fica desabilitado quando não há mensagens', async () => {
       await iniciar();
-      expect(botaoLimpar().disabled).toBe(true);
+      expect(botaoNovaConversa().disabled).toBe(true);
+      expect(botaoNovaConversa().textContent).toContain('Nova conversa');
     });
 
-    it('apaga a sessão no backend, limpa a tela e zera o sessionId', async () => {
+    it('pede confirmação ao clicar e mantém a conversa se o usuário cancelar', async () => {
+      enviarMensagem.mockReturnValue(of({ resposta: 'r1', sessionId: 'sessao-abc' }));
+      await iniciar();
+      await enviarTexto('pergunta');
+
+      botaoNovaConversa().click();
+      await atualizar();
+
+      expect(el.querySelector('.confirm-backdrop')).not.toBeNull();
+      expect(limparHistorico).not.toHaveBeenCalled();
+
+      el.querySelector<HTMLButtonElement>('.btn-cancel-confirm')!.click();
+      await atualizar();
+
+      expect(el.querySelector('.confirm-backdrop')).toBeNull();
+      expect(limparHistorico).not.toHaveBeenCalled();
+      expect(el.querySelectorAll('.message')).toHaveLength(2);
+    });
+
+    it('apaga a sessão no backend ao confirmar, limpa a tela e zera o sessionId', async () => {
       enviarMensagem
         .mockReturnValueOnce(of({ resposta: 'r1', sessionId: 'sessao-abc' }))
         .mockReturnValueOnce(of({ resposta: 'r2', sessionId: 'sessao-nova' }));
@@ -282,7 +319,10 @@ describe('ChatComponent', () => {
       await iniciar();
       await enviarTexto('pergunta');
 
-      botaoLimpar().click();
+      botaoNovaConversa().click();
+      await atualizar();
+
+      el.querySelector<HTMLButtonElement>('.btn-confirm-clear')!.click();
       await atualizar();
 
       expect(limparHistorico).toHaveBeenCalledWith('sessao-abc');
@@ -302,12 +342,15 @@ describe('ChatComponent', () => {
       await iniciar();
       await enviarTexto('pergunta');
 
-      botaoLimpar().click();
+      botaoNovaConversa().click();
+      await atualizar();
+
+      el.querySelector<HTMLButtonElement>('.btn-confirm-clear')!.click();
       await atualizar();
 
       expect(banner()?.textContent).toContain('Erro ao limpar');
       expect(el.querySelectorAll('.message')).toHaveLength(2);
-      expect(botaoLimpar().disabled).toBe(false);
+      expect(botaoNovaConversa().disabled).toBe(false);
     });
   });
 });

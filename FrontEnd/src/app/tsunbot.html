@@ -27,13 +27,39 @@
       <button
         type="button"
         class="btn-clear"
-        (click)="limparConversa()"
+        (click)="solicitarNovaConversa()"
         [disabled]="carregando() || messages().length === 0"
       >
-        Limpar Conversa
+        Nova conversa
       </button>
     </div>
   </header>
+
+  <!-- Modal de confirmação antes de apagar a conversa -->
+  @if (confirmandoNovaConversa()) {
+    <div
+      class="confirm-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="confirm-dialog-title"
+    >
+      <div class="confirm-card">
+        <div class="confirm-icon" aria-hidden="true">🗑️</div>
+        <h2 id="confirm-dialog-title" class="confirm-title">Iniciar nova conversa?</h2>
+        <p class="confirm-text">
+          O histórico da conversa atual será apagado permanentemente e não poderá ser recuperado.
+        </p>
+        <div class="confirm-actions">
+          <button type="button" class="btn-cancel-confirm" (click)="cancelarNovaConversa()">
+            Cancelar
+          </button>
+          <button type="button" class="btn-confirm-clear" (click)="confirmarNovaConversa()">
+            Apagar e reiniciar
+          </button>
+        </div>
+      </div>
+    </div>
+  }
 
   <!-- Chat Window -->
   <main class="chat-window" aria-label="Histórico de mensagens">
@@ -60,13 +86,15 @@
         </section>
       }
 
-      <!-- Placeholder quando vazio -->
+      <!-- Mensagem de boas-vindas inicial da ByTsun quando vazio -->
       @if (messages().length === 0) {
         <div class="empty-state">
-          <div class="empty-illustration">🍰</div>
-          <div class="empty-title">Vamos estudar?</div>
+          <div class="empty-illustration" aria-hidden="true">🍰</div>
+          <div class="empty-title">Hmph! Finalmente decidiu estudar?</div>
           <div class="empty-subtitle">
-            Envie uma dúvida ou cole seu código na caixa abaixo para começarmos.
+            Olá! Eu sou a <strong>ByTsun</strong>, sua tutora de programação. Não pense que vou
+            fazer o exercício por você, mas se me mostrar o que já tentou ou onde travou, eu te guio
+            passo a passo até a solução. Mande sua dúvida ou trecho de código abaixo!
           </div>
         </div>
       }
@@ -132,6 +160,15 @@
           {{ carregando() ? 'Pensando...' : 'Enviar' }}
         </button>
       </div>
+    </div>
+
+    <!-- Aviso fixo sobre limites da ferramenta (RP04 / RF06) -->
+    <div class="ai-disclaimer" role="note">
+      <span class="disclaimer-icon" aria-hidden="true">💡</span>
+      <span>
+        Aviso: A IA pode errar e a ByTsun não entrega solução pronta — confira as respostas e use as
+        dicas para construir seu próprio código.
+      </span>
     </div>
   </footer>
 </div>
