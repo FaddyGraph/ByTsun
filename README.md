@@ -162,6 +162,19 @@ O projeto usa **Java 21**. O servidor do runner vem apenas com o Java 17, e o ru
 
 O primeiro pipeline demora mais por causa do download do JDK. Os seguintes são mais rápidos.
 
+## Gestão ágil e ritual da equipe
+
+| Item | Combinado |
+| :--- | :--- |
+| Sprints | 4 sprints semanais de 20/10 a 16/11 (Sprint 1: 20/10 a 26/10; Sprint 2: 27/10 a 02/11; Sprint 3: 03/11 a 09/11; Sprint 4: 10/11 a 16/11) |
+| Daily | Curta, por chat, a cada dia de trabalho: o que fiz, o que farei, o que me impede |
+| Planning | No início de cada sprint: escolher as issues, conferir estimativa e dono |
+| Review e retrospectiva | No fim de cada sprint: registrar em `docs/SPRINT_REVIEW_M3.md` entregas, impedimentos e decisões |
+| Board | Colunas Backlog, To Do, Doing, Review e Done. Limite de WIP: 2 issues em Doing por pessoa e 4 em Review |
+| Labels | `FrontEnd`, `BackEnd`, `Prompt`, `Docs`, `Teste`, `Gestão` e as de estado do Board |
+| Merge request | Sempre com `Closes #N` na descrição, pipeline verde e 1 aprovação de outra pessoa. A `master` é protegida contra push direto |
+| Tempo | Registrar `/spend` na issue ao fechá-la e mover o card quando o status mudar |
+
 ## Documentação
 
 | Documento | Conteúdo |
@@ -174,6 +187,10 @@ O primeiro pipeline demora mais por causa do download do JDK. Os seguintes são 
 | `docs/RISCOS_E_COMUNICACAO.md` | Matriz de riscos e decisões |
 | `docs/API_ROUTES.md` | Rotas da API |
 | `CHANGELOG.md` | Histórico de mudanças relevantes |
+| `docs/ARQUITETURA.md` | Arquitetura, fluxo de dados e tratamento de erros |
+| `docs/GUIA_USUARIO.md` | Como usar a ByTsun |
+| `docs/SPRINT_REVIEW_M3.md` | Sprint Review do Módulo 3: entregas, impedimentos, retrospectiva e evidências |
+| `docs/AUDITORIA_M2.md` | Auditoria final do Módulo 2 |
 
 ## Equipe:
 ## Scrum Master

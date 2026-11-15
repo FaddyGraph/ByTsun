@@ -81,7 +81,12 @@ test-front:
   extends: .front-base
   stage: test
   script:
-    - npm run test:ci
+    - npm run test:ci -- --reporters=default --reporters=junit --output-file=test-results/junit.xml
+  artifacts:
+    when: always
+    reports:
+      junit: FrontEnd/test-results/junit.xml
+    expire_in: 1 week
 
 build-front:
   extends: .front-base
