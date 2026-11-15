@@ -275,6 +275,8 @@ export class ChatComponent implements OnInit {
   private salvarTema(ativo: boolean): void {
     try {
       localStorage.setItem(THEME_STORAGE_KEY, String(ativo));
-    } catch {}
+    } catch {
+      //this.darkMode.set(ativo);
+    }
   }
 }
