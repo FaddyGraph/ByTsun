@@ -190,6 +190,32 @@ $primary-2: #ff7ccf;
       cursor: not-allowed;
     }
   }
+
+  .btn-theme {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0.45rem 0.9rem;
+    border-radius: 999px;
+    border: 1px solid #e3cef2;
+    background: #fbf6ff;
+    color: #6b4c80;
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background 0.2s ease,
+      border-color 0.2s ease,
+      color 0.2s ease,
+      transform 0.1s ease;
+
+    &:hover {
+      background: #f3e6fc;
+      transform: translateY(-1px);
+    }
+  }
 }
 
 /* =========================================
@@ -709,7 +735,212 @@ $primary-2: #ff7ccf;
     }
   }
 }
+/* =========================================
+   5.2 MODO ESCURO (DARK THEME)
+   ========================================= */
+$dark-bg: #140f1f;
+$dark-panel: rgba(28, 21, 43, 0.86);
+$dark-panel-strong: rgba(35, 26, 54, 0.96);
+$dark-border: rgba(180, 155, 225, 0.22);
+$dark-text: #f3ecff;
+$dark-muted: rgba(235, 222, 255, 0.68);
+$dark-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+$dark-shadow-soft: 0 8px 24px rgba(0, 0, 0, 0.32);
 
+.chat-shell.dark-theme {
+  background:
+    radial-gradient(800px 300px at 5% 0%, rgba(155, 124, 255, 0.22), transparent 60%),
+    radial-gradient(800px 300px at 95% 0%, rgba(255, 124, 207, 0.16), transparent 60%),
+    radial-gradient(800px 300px at 5% 100%, rgba(155, 124, 255, 0.22), transparent 60%),
+    radial-gradient(800px 300px at 95% 100%, rgba(255, 124, 207, 0.16), transparent 60%), $dark-bg;
+  color: $dark-text;
+
+  .chat-header {
+    background: $dark-panel;
+    border-color: $dark-border;
+    box-shadow: $dark-shadow-soft;
+
+    .brand-name {
+      color: $dark-text;
+    }
+
+    .brand-subtitle {
+      color: $dark-muted;
+    }
+
+    .status-pill {
+      background: rgba(20, 15, 32, 0.75);
+      border-color: $dark-border;
+
+      .label {
+        color: $dark-text;
+      }
+
+      &.offline {
+        background: rgba(127, 29, 58, 0.45);
+        border-color: rgba(251, 113, 133, 0.35);
+
+        .label {
+          color: #fecdd3;
+        }
+      }
+    }
+
+    .btn-clear,
+    .btn-theme {
+      border-color: rgba(180, 155, 225, 0.28);
+      background: rgba(155, 124, 255, 0.14);
+      color: #ebdfff;
+
+      &:hover:not(:disabled) {
+        background: rgba(155, 124, 255, 0.26);
+      }
+    }
+  }
+
+  .message {
+    &.fromUser .bubble {
+      background: linear-gradient(180deg, #4b2546, #3a1c37);
+      border-color: rgba(255, 124, 207, 0.3);
+      color: #ffe8f5;
+    }
+
+    &.fromAssistant .bubble {
+      background: linear-gradient(180deg, #2d2147, #231938);
+      border-color: rgba(155, 124, 255, 0.28);
+      color: #f1e9ff;
+    }
+  }
+
+  .bubble {
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+  }
+
+  .meta .mini-avatar {
+    background: rgba(155, 124, 255, 0.2);
+    border-color: rgba(155, 124, 255, 0.35);
+    color: #e4d4ff;
+  }
+
+  .empty-state {
+    color: $dark-muted;
+
+    .empty-title {
+      color: $dark-text;
+    }
+
+    .session-restored-banner {
+      background: $dark-panel-strong;
+      border-color: $dark-border;
+      box-shadow: $dark-shadow-soft;
+    }
+
+    .session-restored-text {
+      color: $dark-text;
+    }
+
+    .btn-new-session-inline {
+      border-color: rgba(155, 124, 255, 0.4);
+      background: rgba(155, 124, 255, 0.18);
+      color: $dark-text;
+
+      &:hover:not(:disabled) {
+        background: rgba(155, 124, 255, 0.3);
+      }
+    }
+  }
+
+  .typing-badge {
+    background: $dark-panel;
+    border-color: $dark-border;
+
+    .typing-text {
+      color: #f9a8d4;
+    }
+  }
+
+  .chat-footer {
+    .error-banner {
+      background: rgba(127, 29, 58, 0.55);
+      border-color: rgba(251, 113, 133, 0.4);
+      color: #ffe4e6;
+
+      .error-close {
+        color: #ffe4e6;
+
+        &:hover {
+          background: rgba(251, 113, 133, 0.2);
+        }
+      }
+    }
+
+    .input-area {
+      background: $dark-panel;
+      border-color: $dark-border;
+      box-shadow: $dark-shadow;
+    }
+
+    .textarea {
+      border-color: rgba(155, 124, 255, 0.26);
+      background: rgba(20, 15, 32, 0.82);
+      color: $dark-text;
+
+      &::placeholder {
+        color: rgba(235, 222, 255, 0.45);
+      }
+
+      &:focus {
+        border-color: rgba(155, 124, 255, 0.6);
+        box-shadow: 0 0 0 4px rgba(155, 124, 255, 0.2);
+      }
+    }
+
+    .char-counter {
+      color: $dark-muted;
+
+      &.near-limit {
+        color: #fbbf24;
+      }
+
+      &.at-limit {
+        color: #fb7185;
+      }
+    }
+  }
+
+  .ai-disclaimer {
+    color: rgba(235, 222, 255, 0.78);
+  }
+
+  .confirm-backdrop {
+    background: rgba(8, 5, 15, 0.65);
+  }
+
+  .confirm-card {
+    background: $dark-panel-strong;
+    border-color: $dark-border;
+    box-shadow: $dark-shadow;
+    color: $dark-text;
+
+    .confirm-title {
+      color: $dark-text;
+    }
+
+    .confirm-text {
+      color: $dark-muted;
+    }
+
+    .btn-cancel-confirm {
+      border-color: $dark-border;
+      background: rgba(255, 255, 255, 0.08);
+      color: $dark-text;
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.14);
+      }
+    }
+  }
+}
 /* =========================================
    6. RESPONSIVIDADE
    ========================================= */
@@ -747,6 +978,10 @@ $primary-2: #ff7ccf;
 @media (max-width: 420px) {
   .header-right {
     min-width: auto;
+  }
+
+  .btn-theme .theme-label {
+    display: none;
   }
 
   .meta {

@@ -3,5 +3,11 @@ body {
   margin: 0;
   padding: 0;
   height: 100vh;
-  overflow: hidden; /* Bloqueia o scroll na página inteira */
+  overflow: hidden;
+  background: #fbf7ff;
+  transition: background 0.2s ease;
+}
+
+body.dark-theme {
+  background: #140f1f;
 }

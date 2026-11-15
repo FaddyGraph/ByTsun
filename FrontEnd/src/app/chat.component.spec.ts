@@ -12,6 +12,8 @@ describe('ChatComponent', () => {
 
   beforeEach(async () => {
     sessionStorage.clear();
+    localStorage.clear();
+    document.body.classList.remove('dark-theme');
     enviarMensagem.mockReset();
     limparHistorico.mockReset();
     verificarSaude.mockReset();
@@ -27,6 +29,8 @@ describe('ChatComponent', () => {
 
   afterEach(() => {
     sessionStorage.clear();
+    localStorage.clear();
+    document.body.classList.remove('dark-theme');
   });
 
   async function iniciar(): Promise<void> {
@@ -418,6 +422,42 @@ describe('ChatComponent', () => {
       expect(sessionStorage.getItem('bytsun_session_id')).toBe('sessao-abc');
       expect(el.querySelectorAll('.message')).toHaveLength(2);
       expect(botaoNovaConversa().disabled).toBe(false);
+    });
+  });
+
+  describe('modo escuro', () => {
+    it('inicia no tema claro por padrão e alterna para escuro ao clicar no botão', async () => {
+      await iniciar();
+
+      const shell = el.querySelector('.chat-shell')!;
+      const botaoTema = el.querySelector<HTMLButtonElement>('.btn-theme')!;
+
+      expect(shell.classList).not.toContain('dark-theme');
+      expect(document.body.classList).not.toContain('dark-theme');
+      expect(botaoTema.textContent).toContain('Escuro');
+
+      botaoTema.click();
+      await atualizar();
+
+      expect(shell.classList).toContain('dark-theme');
+      expect(document.body.classList).toContain('dark-theme');
+      expect(botaoTema.textContent).toContain('Claro');
+      expect(localStorage.getItem('bytsun_dark_mode')).toBe('true');
+
+      botaoTema.click();
+      await atualizar();
+
+      expect(shell.classList).not.toContain('dark-theme');
+      expect(document.body.classList).not.toContain('dark-theme');
+      expect(localStorage.getItem('bytsun_dark_mode')).toBe('false');
+    });
+
+    it('restaura o modo escuro salvo no localStorage ao iniciar', async () => {
+      localStorage.setItem('bytsun_dark_mode', 'true');
+      await iniciar();
+
+      expect(el.querySelector('.chat-shell')?.classList).toContain('dark-theme');
+      expect(document.body.classList).toContain('dark-theme');
     });
   });
 });

@@ -98,3 +98,14 @@ $mono: ui-monospace, 'Cascadia Code', 'Fira Code', Consolas, 'Courier New', mono
     outline-offset: 2px;
   }
 }
+
+:host-context(.dark-theme) {
+  .md-inline-code {
+    background: rgba(180, 155, 225, 0.18);
+    color: #f3ecff;
+  }
+
+  .md-code {
+    border-color: rgba(180, 155, 225, 0.35);
+  }
+}

@@ -1,4 +1,4 @@
-<div class="chat-shell">
+<div class="chat-shell" [class.dark-theme]="darkMode()">
   <!-- Header -->
   <header class="chat-header">
     <div class="brand">
@@ -31,6 +31,18 @@
         [disabled]="carregando() || (messages().length === 0 && !sessionId())"
       >
         Nova conversa
+      </button>
+
+      <button
+        type="button"
+        class="btn-theme"
+        (click)="alternarTema()"
+        [attr.aria-pressed]="darkMode()"
+        [attr.aria-label]="darkMode() ? 'Ativar modo claro' : 'Ativar modo escuro'"
+        [title]="darkMode() ? 'Ativar modo claro' : 'Ativar modo escuro'"
+      >
+        <span aria-hidden="true">{{ darkMode() ? '☀️' : '🌙' }}</span>
+        <span class="theme-label">{{ darkMode() ? 'Claro' : 'Escuro' }}</span>
       </button>
     </div>
   </header>
