@@ -13,6 +13,8 @@ export interface ChatMessage {
   content: string;
 }
 
+const SESSION_STORAGE_KEY = 'bytsun_session_id';
+
 @Component({
   selector: 'app-chat',
   standalone: true,
@@ -29,6 +31,7 @@ export class ChatComponent implements OnInit {
   messages = signal<ChatMessage[]>([]);
   userInput = signal('');
   sessionId = signal<string | null>(null);
+  sessaoRetomada = signal(false);
   carregando = signal(false);
   backendOnline = signal(true);
   erroMensagem = signal<string | null>(null);
@@ -45,6 +48,12 @@ export class ChatComponent implements OnInit {
   );
 
   ngOnInit(): void {
+    const savedSessionId = this.lerSessionIdSalvo();
+    if (savedSessionId) {
+      this.sessionId.set(savedSessionId);
+      this.sessaoRetomada.set(true);
+    }
+
     timer(0, 15000)
       .pipe(
         switchMap(() => this.chatService.verificarSaude()),
@@ -122,7 +131,9 @@ export class ChatComponent implements OnInit {
             this.backendOnline.set(true);
             if (res?.sessionId) {
               this.sessionId.set(res.sessionId);
+              this.salvarSessionId(res.sessionId);
             }
+            this.sessaoRetomada.set(false);
             const textoResposta = res?.resposta ?? '';
             this.messages.update((prev) => [
               ...prev,
@@ -149,9 +160,19 @@ export class ChatComponent implements OnInit {
   }
 
   solicitarNovaConversa(): void {
-    if (this.carregando() || this.messages().length === 0) {
+    if (this.carregando()) {
       return;
     }
+
+    if (this.messages().length === 0 && !this.sessionId()) {
+      return;
+    }
+
+    if (this.messages().length === 0 && this.sessionId()) {
+      this.executarLimpezaSessao();
+      return;
+    }
+
     this.confirmandoNovaConversa.set(true);
   }
 
@@ -161,7 +182,10 @@ export class ChatComponent implements OnInit {
 
   confirmarNovaConversa(): void {
     this.confirmandoNovaConversa.set(false);
+    this.executarLimpezaSessao();
+  }
 
+  private executarLimpezaSessao(): void {
     if (this.carregando()) {
       return;
     }
@@ -172,6 +196,8 @@ export class ChatComponent implements OnInit {
     if (!currentSession) {
       this.messages.set([]);
       this.userInput.set('');
+      this.sessaoRetomada.set(false);
+      this.removerSessionIdSalvo();
       return;
     }
 
@@ -182,6 +208,8 @@ export class ChatComponent implements OnInit {
         this.messages.set([]);
         this.sessionId.set(null);
         this.userInput.set('');
+        this.sessaoRetomada.set(false);
+        this.removerSessionIdSalvo();
         this.carregando.set(false);
       },
       error: (err: Error) => {
@@ -192,5 +220,30 @@ export class ChatComponent implements OnInit {
         this.erroMensagem.set(err.message);
       },
     });
+  }
+
+  private lerSessionIdSalvo(): string | null {
+    try {
+      const value = sessionStorage.getItem(SESSION_STORAGE_KEY);
+      return value && value.trim().length > 0 ? value.trim() : null;
+    } catch {
+      return null;
+    }
+  }
+
+  private salvarSessionId(id: string): void {
+    try {
+      sessionStorage.setItem(SESSION_STORAGE_KEY, id);
+    } catch {
+      // Ignora falha caso o navegador bloqueie storage
+    }
+  }
+
+  private removerSessionIdSalvo(): void {
+    try {
+      sessionStorage.removeItem(SESSION_STORAGE_KEY);
+    } catch {
+      // Ignora falha caso o navegador bloqueie storage
+    }
   }
 }

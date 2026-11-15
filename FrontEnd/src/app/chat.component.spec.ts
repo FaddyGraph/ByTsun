@@ -11,6 +11,7 @@ describe('ChatComponent', () => {
   let el: HTMLElement;
 
   beforeEach(async () => {
+    sessionStorage.clear();
     enviarMensagem.mockReset();
     limparHistorico.mockReset();
     verificarSaude.mockReset();
@@ -22,6 +23,10 @@ describe('ChatComponent', () => {
         { provide: ChatService, useValue: { enviarMensagem, limparHistorico, verificarSaude } },
       ],
     }).compileComponents();
+  });
+
+  afterEach(() => {
+    sessionStorage.clear();
   });
 
   async function iniciar(): Promise<void> {
@@ -71,6 +76,7 @@ describe('ChatComponent', () => {
       expect(emptyState).not.toBeNull();
       expect(emptyState?.textContent).toContain('ByTsun');
       expect(emptyState?.textContent).toContain('passo a passo');
+      expect(el.querySelector('.session-restored-banner')).toBeNull();
     });
   });
 
@@ -132,6 +138,63 @@ describe('ChatComponent', () => {
 
       textarea().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
       expect(enviarMensagem).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('persistência e retomada de sessão (sessionStorage)', () => {
+    it('salva o sessionId no sessionStorage na primeira resposta e envia nas seguintes', async () => {
+      enviarMensagem
+        .mockReturnValueOnce(of({ resposta: 'r1', sessionId: 'sessao-tab-1' }))
+        .mockReturnValueOnce(of({ resposta: 'r2', sessionId: 'sessao-tab-1' }));
+      await iniciar();
+
+      await enviarTexto('oi');
+      expect(sessionStorage.getItem('bytsun_session_id')).toBe('sessao-tab-1');
+
+      await enviarTexto('continuando');
+      expect(enviarMensagem).toHaveBeenLastCalledWith({
+        texto: 'continuando',
+        sessionId: 'sessao-tab-1',
+      });
+    });
+
+    it('retoma a sessão salva ao recarregar a página e avisa claramente o usuário', async () => {
+      sessionStorage.setItem('bytsun_session_id', 'sessao-recarregada');
+      enviarMensagem.mockReturnValue(of({ resposta: 'lembrei!', sessionId: 'sessao-recarregada' }));
+
+      await iniciar();
+
+      const bannerRetomada = el.querySelector('.session-restored-banner');
+      expect(bannerRetomada).not.toBeNull();
+      expect(bannerRetomada?.textContent).toContain('Sessão anterior retomada');
+      expect(botaoNovaConversa().disabled).toBe(false);
+
+      await enviarTexto('nova dúvida na mesma sessão');
+      expect(enviarMensagem).toHaveBeenCalledWith({
+        texto: 'nova dúvida na mesma sessão',
+        sessionId: 'sessao-recarregada',
+      });
+      expect(el.querySelector('.session-restored-banner')).toBeNull();
+    });
+
+    it('permite começar uma nova sessão limpa a partir do estado recarregado', async () => {
+      sessionStorage.setItem('bytsun_session_id', 'sessao-antiga');
+      limparHistorico.mockReturnValue(of(undefined));
+      enviarMensagem.mockReturnValue(of({ resposta: 'nova', sessionId: 'sessao-nova' }));
+
+      await iniciar();
+      el.querySelector<HTMLButtonElement>('.btn-new-session-inline')!.click();
+      await atualizar();
+
+      expect(limparHistorico).toHaveBeenCalledWith('sessao-antiga');
+      expect(sessionStorage.getItem('bytsun_session_id')).toBeNull();
+      expect(el.querySelector('.session-restored-banner')).toBeNull();
+
+      await enviarTexto('começando do zero');
+      expect(enviarMensagem).toHaveBeenCalledWith({
+        texto: 'começando do zero',
+        sessionId: null,
+      });
     });
   });
 
@@ -286,13 +349,13 @@ describe('ChatComponent', () => {
   });
 
   describe('nova conversa (limpar histórico com confirmação)', () => {
-    it('fica desabilitado quando não há mensagens', async () => {
+    it('fica desabilitado quando não há mensagens nem sessão salva', async () => {
       await iniciar();
       expect(botaoNovaConversa().disabled).toBe(true);
       expect(botaoNovaConversa().textContent).toContain('Nova conversa');
     });
 
-    it('pede confirmação ao clicar e mantém a conversa se o usuário cancelar', async () => {
+    it('pede confirmação ao clicar e mantém a conversa e o sessionStorage se cancelar', async () => {
       enviarMensagem.mockReturnValue(of({ resposta: 'r1', sessionId: 'sessao-abc' }));
       await iniciar();
       await enviarTexto('pergunta');
@@ -308,16 +371,18 @@ describe('ChatComponent', () => {
 
       expect(el.querySelector('.confirm-backdrop')).toBeNull();
       expect(limparHistorico).not.toHaveBeenCalled();
+      expect(sessionStorage.getItem('bytsun_session_id')).toBe('sessao-abc');
       expect(el.querySelectorAll('.message')).toHaveLength(2);
     });
 
-    it('apaga a sessão no backend ao confirmar, limpa a tela e zera o sessionId', async () => {
+    it('apaga a sessão no backend e no sessionStorage ao confirmar, limpa a tela e zera o sessionId', async () => {
       enviarMensagem
         .mockReturnValueOnce(of({ resposta: 'r1', sessionId: 'sessao-abc' }))
         .mockReturnValueOnce(of({ resposta: 'r2', sessionId: 'sessao-nova' }));
       limparHistorico.mockReturnValue(of(undefined));
       await iniciar();
       await enviarTexto('pergunta');
+      expect(sessionStorage.getItem('bytsun_session_id')).toBe('sessao-abc');
 
       botaoNovaConversa().click();
       await atualizar();
@@ -326,6 +391,7 @@ describe('ChatComponent', () => {
       await atualizar();
 
       expect(limparHistorico).toHaveBeenCalledWith('sessao-abc');
+      expect(sessionStorage.getItem('bytsun_session_id')).toBeNull();
       expect(el.querySelectorAll('.message')).toHaveLength(0);
       expect(el.querySelector('.empty-state')).not.toBeNull();
 
@@ -336,7 +402,7 @@ describe('ChatComponent', () => {
       });
     });
 
-    it('mantém a conversa e mostra o aviso se o backend falhar ao limpar', async () => {
+    it('mantém a conversa e o sessionStorage se o backend falhar ao limpar', async () => {
       enviarMensagem.mockReturnValue(of({ resposta: 'r1', sessionId: 'sessao-abc' }));
       limparHistorico.mockReturnValue(throwError(() => new Error('Erro ao limpar')));
       await iniciar();
@@ -349,6 +415,7 @@ describe('ChatComponent', () => {
       await atualizar();
 
       expect(banner()?.textContent).toContain('Erro ao limpar');
+      expect(sessionStorage.getItem('bytsun_session_id')).toBe('sessao-abc');
       expect(el.querySelectorAll('.message')).toHaveLength(2);
       expect(botaoNovaConversa().disabled).toBe(false);
     });

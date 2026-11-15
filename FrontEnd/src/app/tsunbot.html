@@ -28,7 +28,7 @@
         type="button"
         class="btn-clear"
         (click)="solicitarNovaConversa()"
-        [disabled]="carregando() || messages().length === 0"
+        [disabled]="carregando() || (messages().length === 0 && !sessionId())"
       >
         Nova conversa
       </button>
@@ -96,6 +96,24 @@
             fazer o exercício por você, mas se me mostrar o que já tentou ou onde travou, eu te guio
             passo a passo até a solução. Mande sua dúvida ou trecho de código abaixo!
           </div>
+
+          @if (sessaoRetomada()) {
+            <div class="session-restored-banner" role="status">
+              <p class="session-restored-text">
+                🔄 <strong>Sessão anterior retomada:</strong> a ByTsun ainda lembra do contexto da
+                conversa antes de você recarregar a página. Envie uma mensagem para continuar ou
+                inicie uma sessão limpa.
+              </p>
+              <button
+                type="button"
+                class="btn-new-session-inline"
+                (click)="solicitarNovaConversa()"
+                [disabled]="carregando()"
+              >
+                Começar nova sessão
+              </button>
+            </div>
+          }
         </div>
       }
 
