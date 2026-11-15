@@ -23,7 +23,7 @@ export interface ApiError {
 export class ChatService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = 'http://localhost:8080/api/chat';
-  private readonly requestTimeoutMs = 30000;
+  private readonly requestTimeoutMs = 65000;
 
   verificarSaude(): Observable<boolean> {
     return this.http
