@@ -10,9 +10,16 @@ function render(content: string): HTMLElement {
 
 describe('MessageContentComponent', () => {
   beforeEach(async () => {
+    sessionStorage.clear();
+    localStorage.clear();
+    document.body.classList.remove('dark-theme');
     await TestBed.configureTestingModule({
       imports: [MessageContentComponent],
     }).compileComponents();
+  });
+  afterEach(() => {
+    localStorage.clear();
+    document.body.classList.remove('dark-theme');
   });
 
   it('mostra bloco de código em <pre> com botão Copiar', () => {

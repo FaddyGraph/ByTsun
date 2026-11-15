@@ -14,6 +14,7 @@ export interface ChatMessage {
 }
 
 const SESSION_STORAGE_KEY = 'bytsun_session_id';
+const THEME_STORAGE_KEY = 'bytsun_dark_mode';
 
 @Component({
   selector: 'app-chat',
@@ -36,6 +37,7 @@ export class ChatComponent implements OnInit {
   backendOnline = signal(true);
   erroMensagem = signal<string | null>(null);
   confirmandoNovaConversa = signal(false);
+  darkMode = signal(false);
 
   charCount = computed(() => this.userInput().length);
   isNearLimit = computed(
@@ -48,6 +50,8 @@ export class ChatComponent implements OnInit {
   );
 
   ngOnInit(): void {
+    this.aplicarTema(this.lerTemaSalvo());
+
     const savedSessionId = this.lerSessionIdSalvo();
     if (savedSessionId) {
       this.sessionId.set(savedSessionId);
@@ -60,6 +64,12 @@ export class ChatComponent implements OnInit {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((online) => this.backendOnline.set(online));
+  }
+
+  alternarTema(): void {
+    const novoTema = !this.darkMode();
+    this.aplicarTema(novoTema);
+    this.salvarTema(novoTema);
   }
 
   getStatusLabel(): string {
@@ -244,6 +254,29 @@ export class ChatComponent implements OnInit {
       sessionStorage.removeItem(SESSION_STORAGE_KEY);
     } catch {
       // Ignora falha caso o navegador bloqueie storage
+    }
+  }
+
+  private aplicarTema(ativo: boolean): void {
+    this.darkMode.set(ativo);
+    if (typeof document !== 'undefined') {
+      document.body.classList.toggle('dark-theme', ativo);
+    }
+  }
+
+  private lerTemaSalvo(): boolean {
+    try {
+      return localStorage.getItem(THEME_STORAGE_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  }
+
+  private salvarTema(ativo: boolean): void {
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, String(ativo));
+    } catch {
+      //this.darkMode.set(ativo);
     }
   }
 }

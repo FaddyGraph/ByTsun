@@ -5,7 +5,7 @@ import { firstValueFrom } from 'rxjs';
 import { ChatService } from './chat.service';
 
 const API_URL = 'http://localhost:8080/api/chat';
-const TIMEOUT_MS = 30000;
+const TIMEOUT_MS = 65000;
 const HEALTH_TIMEOUT_MS = 5000;
 
 /** Corpo de erro no mesmo formato do GlobalExceptionHandler do Spring Boot. */
