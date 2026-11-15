@@ -32,6 +32,7 @@ export class ChatComponent implements OnInit {
   carregando = signal(false);
   backendOnline = signal(true);
   erroMensagem = signal<string | null>(null);
+  confirmandoNovaConversa = signal(false);
 
   charCount = computed(() => this.userInput().length);
   isNearLimit = computed(
@@ -147,7 +148,20 @@ export class ChatComponent implements OnInit {
       });
   }
 
-  limparConversa(): void {
+  solicitarNovaConversa(): void {
+    if (this.carregando() || this.messages().length === 0) {
+      return;
+    }
+    this.confirmandoNovaConversa.set(true);
+  }
+
+  cancelarNovaConversa(): void {
+    this.confirmandoNovaConversa.set(false);
+  }
+
+  confirmarNovaConversa(): void {
+    this.confirmandoNovaConversa.set(false);
+
     if (this.carregando()) {
       return;
     }
@@ -157,6 +171,7 @@ export class ChatComponent implements OnInit {
 
     if (!currentSession) {
       this.messages.set([]);
+      this.userInput.set('');
       return;
     }
 
@@ -166,6 +181,7 @@ export class ChatComponent implements OnInit {
         this.backendOnline.set(true);
         this.messages.set([]);
         this.sessionId.set(null);
+        this.userInput.set('');
         this.carregando.set(false);
       },
       error: (err: Error) => {
