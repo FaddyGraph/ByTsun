@@ -1,7 +1,8 @@
 # ByTsun
 
 [![Version](https://img.shields.io/badge/version-v1.0.0-blue)](https://git.juninho.com.br/cefet-gps-2026/gps-projetos-integradores/flamagavi/-/tags/v1.0.0)
-[![Pipeline](https://img.shields.io/badge/CI%2FCD-GitLab%20Pipeline-orange)](#integração-contínua-cicd)
+[![Pipeline](https://gitlab.com/cefet-gps-2026/gps-projetos-integradores/flamagavi/badges/master/pipeline.svg)](https://git.juninho.com.br/cefet-gps-2026/gps-projetos-integradores/flamagavi/-/pipelines)
+[![CI/CD](https://img.shields.io/badge/CI%2FCD-GitLab%20Pipeline-orange)](#integração-contínua-cicd)
 
 Um assistente educacional de programação que ajuda o aluno a pensar, sem entregar a solução pronta.
 
@@ -226,35 +227,32 @@ O primeiro pipeline demora mais por causa do download do JDK. Os seguintes são 
 | Gabriel Silva Gonçalves | `@Mewndigo` | Desenvolvedor Frontend |
 | Flávio Samora | `@FlavioCorcini` | Desenvolvedor Backend |
 
-## Equipe:
-## Scrum Master
+## Equipe
 
-- Nome: Carlos Matheus de Almeida Eufrazio
-- Usuário GitLab: @Carlos_Matheus_2005
-- E-mail: carlos.eufrazio1@gmail.com // carlos.matheus@commmitjr.com
+### Scrum Master
 
-Responsabilidade principal: organização do projeto, acompanhamento das tarefas, organização das Issues e apoio no desenvolvimento do Frontend.
+- **Nome:** Carlos Matheus de Almeida Eufrazio
+- **Usuário GitLab:** `@Carlos_Matheus_2005`
+- **E-mail:** `carlos.eufrazio1@gmail.com` / `carlos.matheus@commmitjr.com`
+- **Responsabilidade principal:** organização do projeto, acompanhamento das tarefas, organização das Issues e apoio no desenvolvimento do Frontend.
 
-## Product Owner
+### Product Owner
 
-- Nome: Vitor Oliveira Cardoso
-- Usuário GitLab: @Vitor
-- E-mail: vitorolivecard@gmail.com
+- **Nome:** Vitor Oliveira Cardoso
+- **Usuário GitLab:** `@Vitor`
+- **E-mail:** `vitorolivecard@gmail.com`
+- **Responsabilidade principal:** definição e acompanhamento dos requisitos do produto, priorização das funcionalidades e apoio no desenvolvimento do Backend.
 
-Responsabilidade principal: definição e acompanhamento dos requisitos do produto, priorização das funcionalidades e apoio no desenvolvimento do Backend.
+### Desenvolvedor Frontend
 
-## Desenvolvedor Frontend
+- **Nome:** Gabriel Silva Gonçalves
+- **Usuário GitLab:** `@Mewndigo`
+- **E-mail:** `goncalvesgabrisilva@gmail.com`
+- **Responsabilidade principal:** desenvolvimento da interface Web e integração da interface com o Backend.
 
-- Nome: Gabriel Silva Gonçalves
-- Usuário GitLab: @Mewndigo
-- E-mail:goncalvesgabrisilva@gmail.com
+### Desenvolvedor Backend
 
-Responsabilidade principal: desenvolvimento da interface Web e integração da interface com o Backend.
-
-## Desenvolvedor Backend
-
-- Nome: Flávio Samora
-- Usuário GitLab: @FlavioCorcini
-- E-mail: flaviosamora06@gmail.com
-
-Responsabilidade principal: desenvolvimento da API, regras de negócio, integração com o Gemini e demais componentes do Backend.
+- **Nome:** Flávio Samora
+- **Usuário GitLab:** `@FlavioCorcini`
+- **E-mail:** `flaviosamora06@gmail.com`
+- **Responsabilidade principal:** desenvolvimento da API, regras de negócio, integração com o Gemini e demais componentes do Backend.

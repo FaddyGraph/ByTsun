@@ -50,8 +50,9 @@ Dados extraídos da exportação do GitLab em **27/11/2026** (`ByTsun_estimado_v
 | Sem milestone | 1,0h | 0,0h | Issue `#4` (`[TESTE]`) |
 | **Total** | **284,0h** | **4,5h** | Inclui issues `[TESTE]` (`#1`–`#4`, 4,0h) e issue `#8` sem estimativa |
 
-### Limitação da Métrica de Realizado
-Apenas **2 de 69 issues** (`#14` e `#15`, ambas no Módulo 1, totalizando `4,5h`) possuem tempo gasto registrado via `/spend` até `27/11/2026`. Por isso, não é possível apurar o realizado completo da equipe nem calcular o desvio real de horas nos Módulos 2, 3 e 4 — limitação já mapeada no risco **RC06**.
+### Limitação da Métrica de Realizado e Saneamento do Backlog
+- **Apontamento incompleto:** apenas **2 de 69 issues** (`#14` e `#15`, ambas no Módulo 1, totalizando `4,5h`) possuem tempo gasto registrado via `/spend` até `27/11/2026`. Por isso, não é possível apurar o realizado completo da equipe nem calcular o desvio real de horas nos Módulos 2, 3 e 4 sem o lançamento individual e reexportação do CSV — limitação já mapeada no risco **RC06**.
+- **Higiene do backlog:** as issues `#25` a `#28` (M4) aparentam duplicar `#75` a `#78` (caso encerradas como duplicadas, a estimativa das abertas no M4 reduz de `43,0h` para `15,0h`); além disso, a issue `#8` consta sem estimativa, a `#4` sem *milestone* e as issues `"[TESTE]"` (`#1` a `#4`, `4,0h`) foram incluídas nos totais da planilha.
 
 ---
 
