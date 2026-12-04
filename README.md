@@ -1,5 +1,9 @@
 # ByTsun
 
+[![Version](https://img.shields.io/badge/version-v1.0.0-blue)](https://git.juninho.com.br/cefet-gps-2026/gps-projetos-integradores/flamagavi/-/tags/v1.0.0)
+[![Pipeline](https://gitlab.com/cefet-gps-2026/gps-projetos-integradores/flamagavi/badges/master/pipeline.svg)](https://git.juninho.com.br/cefet-gps-2026/gps-projetos-integradores/flamagavi/-/pipelines)
+[![CI/CD](https://img.shields.io/badge/CI%2FCD-GitLab%20Pipeline-orange)](#integração-contínua-cicd)
+
 Um assistente educacional de programação que ajuda o aluno a pensar, sem entregar a solução pronta.
 
 ## Sobre o Projeto
@@ -50,12 +54,35 @@ A ByTsun não deve:
 - **Inteligência Artificial:** Gemini
 - **Controle de versão e CI/CD:** Git + GitLab
 
+## Demonstração e Evidências
+
+As capturas e gravações de tela do fluxo da aplicação ficam em `docs/evidencias/`:
+
+### Telas da interface
+- **Tela inicial:**
+  ![Tela inicial da ByTsun](docs/evidencias/prints/tela-inicial.png)
+- **Nova conversa / reinício de sessão:**
+  ![Fluxo de nova conversa na ByTsun](docs/evidencias/prints/nova-conversa.png)
+
+### Cenário A — Problema Básico
+- `01-cenario-basico.gif`: ![Cenário Básico 01](docs/evidencias/CenarioA-ProblemaBásico/01-cenario-basico.gif)
+- `02-cenario-basico.gif`: ![Cenário Básico 02](docs/evidencias/CenarioA-ProblemaBásico/02-cenario-basico.gif)
+- `03-cenario-basico.gif`: ![Cenário Básico 03](docs/evidencias/CenarioA-ProblemaBásico/03-cenario-basico.gif)
+- `04-cenario-basico.gif`: ![Cenário Básico 04](docs/evidencias/CenarioA-ProblemaBásico/04-cenario-basico.gif)
+
+### Cenário B — Problema de Grafos
+- `01-cenario-Grafo.gif`: ![Cenário Grafos 01](docs/evidencias/CenarioB-ProblemaGrafos/01-cenario-Grafo.gif)
+- `02-cenario-Grafo.gif`: ![Cenário Grafos 02](docs/evidencias/CenarioB-ProblemaGrafos/02-cenario-Grafo.gif)
+- `03-cenario-Grafo.gif`: ![Cenário Grafos 03](docs/evidencias/CenarioB-ProblemaGrafos/03-cenario-Grafo.gif)
+- `04-cenario-Grafo.gif`: ![Cenário Grafos 04](docs/evidencias/CenarioB-ProblemaGrafos/04-cenario-Grafo.gif)
+
 ## Execução Local
 
 ### Pré-requisitos
 
 - Java 21;
 - Maven (ou use o `mvnw` incluído em `BackEnd/tsunderebot/`);
+- Node.js e npm (para executar o Frontend em `FrontEnd/`);
 - Uma chave da API do Gemini, gerada no [Google AI Studio](https://aistudio.google.com/).
 
 ### Passo a passo
@@ -87,7 +114,7 @@ Com o Backend rodando, o chat é feito pela API REST (detalhes em `docs/API_ROUT
 | Método | Rota | Descrição |
 | :--- | :--- | :--- |
 | `POST` | `/api/chat` | Envia uma mensagem e recebe a resposta da ByTsun |
-| `DELETE` | `/api/chat` | Limpa o histórico da conversa (retorna 204) |
+| `DELETE` | `/api/chat/{sessionId}` | Limpa o histórico da sessão informada (retorna 204) |
 
 O corpo do `POST` é um JSON com o campo `texto`:
 
@@ -107,15 +134,13 @@ Invoke-RestMethod -Method Post -Uri http://localhost:8080/api/chat `
 
 ### Histórico e contexto
 
-O histórico fica em memória enquanto a aplicação está rodando e mantém as últimas 5 trocas (usuário e ByTsun). Para testar o contexto entre turnos, envie de 3 a 5 mensagens seguidas sobre o mesmo problema e observe se a ByTsun continua a conversa sem recomeçar. O `DELETE /api/chat` reinicia a conversa.
+O histórico é isolado por sessão em memória no Backend (com expiração por inatividade) e mantido no `sessionStorage` no Frontend. Para testar o contexto entre turnos, envie de 3 a 5 mensagens seguidas sobre o mesmo problema e observe se a ByTsun continua a conversa sem recomeçar. O botão de nova conversa ou o `DELETE /api/chat/{sessionId}` reinicia a conversa.
 
 Em caso de falha da API do Gemini, o Backend tenta novamente até 4 vezes, com espera crescente, e devolve uma mensagem de erro padronizada.
 
 ### Interface web (Frontend)
 
-A interface é uma aplicação Angular em `FrontEnd/` (componente `src/app/tsunbot.html`). Para rodar: `cd FrontEnd && npm install && npm start` (abre `http://localhost:4200`).
-
-> **Estado atual:** a interface entrega o layout do chat (mensagens, campo de texto e campo de código), mas **ainda não está integrada ao `POST /api/chat`** (sem botão de envio nem chamada HTTP). Por isso a demonstração do protótipo é feita pela API (curl ou PowerShell, acima). Limitação registrada em RC02 (`docs/RISCOS_E_COMUNICACAO.md`).
+A interface é uma aplicação Angular em `FrontEnd/` integrada ao `POST /api/chat` e ao histórico por sessão. Para rodar: `cd FrontEnd && npm install && npm start` (abre `http://localhost:4200`).
 
 ## Integração Contínua (CI/CD)
 
@@ -191,36 +216,43 @@ O primeiro pipeline demora mais por causa do download do JDK. Os seguintes são 
 | `docs/GUIA_USUARIO.md` | Como usar a ByTsun |
 | `docs/SPRINT_REVIEW_M3.md` | Sprint Review do Módulo 3: entregas, impedimentos, retrospectiva e evidências |
 | `docs/AUDITORIA_M2.md` | Auditoria final do Módulo 2 |
+| `docs/RELATORIO_FINAL_GESTAO.md` | Relatório final de gestão do projeto |
 
-## Equipe:
-## Scrum Master
+## Autores
 
-- Nome: Carlos Matheus de Almeida Eufrazio
-- Usuário GitLab: @Carlos_Matheus_2005
-- E-mail: carlos.eufrazio1@gmail.com // carlos.matheus@commmitjr.com
+| Nome | Login GitLab | Papel no Projeto |
+| :--- | :--- | :--- |
+| Carlos Matheus de Almeida Eufrazio | `@Carlos_Matheus_2005` | Scrum Master |
+| Vitor Oliveira Cardoso | `@Vitor` | Product Owner |
+| Gabriel Silva Gonçalves | `@Mewndigo` | Desenvolvedor Frontend |
+| Flávio Samora | `@FlavioCorcini` | Desenvolvedor Backend |
 
-Responsabilidade principal: organização do projeto, acompanhamento das tarefas, organização das Issues e apoio no desenvolvimento do Frontend.
+## Equipe
 
-## Product Owner
+### Scrum Master
 
-- Nome: Vitor Oliveira Cardoso
-- Usuário GitLab: @Vitor
-- E-mail: vitorolivecard@gmail.com
+- **Nome:** Carlos Matheus de Almeida Eufrazio
+- **Usuário GitLab:** `@Carlos_Matheus_2005`
+- **E-mail:** `carlos.eufrazio1@gmail.com` / `carlos.matheus@commmitjr.com`
+- **Responsabilidade principal:** organização do projeto, acompanhamento das tarefas, organização das Issues e apoio no desenvolvimento do Frontend.
 
-Responsabilidade principal: definição e acompanhamento dos requisitos do produto, priorização das funcionalidades e apoio no desenvolvimento do Backend.
+### Product Owner
 
-## Desenvolvedor Frontend
+- **Nome:** Vitor Oliveira Cardoso
+- **Usuário GitLab:** `@Vitor`
+- **E-mail:** `vitorolivecard@gmail.com`
+- **Responsabilidade principal:** definição e acompanhamento dos requisitos do produto, priorização das funcionalidades e apoio no desenvolvimento do Backend.
 
-- Nome: Gabriel Silva Gonçalves
-- Usuário GitLab: @Mewndigo
-- E-mail:goncalvesgabrisilva@gmail.com
+### Desenvolvedor Frontend
 
-Responsabilidade principal: desenvolvimento da interface Web e integração da interface com o Backend.
+- **Nome:** Gabriel Silva Gonçalves
+- **Usuário GitLab:** `@Mewndigo`
+- **E-mail:** `goncalvesgabrisilva@gmail.com`
+- **Responsabilidade principal:** desenvolvimento da interface Web e integração da interface com o Backend.
 
-## Desenvolvedor Backend
+### Desenvolvedor Backend
 
-- Nome: Flávio Samora
-- Usuário GitLab: @FlavioCorcini
-- E-mail: flaviosamora06@gmail.com
-
-Responsabilidade principal: desenvolvimento da API, regras de negócio, integração com o Gemini e demais componentes do Backend.
+- **Nome:** Flávio Samora
+- **Usuário GitLab:** `@FlavioCorcini`
+- **E-mail:** `flaviosamora06@gmail.com`
+- **Responsabilidade principal:** desenvolvimento da API, regras de negócio, integração com o Gemini e demais componentes do Backend.
