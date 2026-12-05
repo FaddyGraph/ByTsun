@@ -1,19 +1,17 @@
 /**
  * Mini parser de Markdown da ByTsun.
  *
- * Ele NÃO gera HTML. Devolve uma lista de blocos (dados puros) que o Angular
- * desenha com interpolação ({{ }}), que escapa qualquer HTML automaticamente.
- * Por isso não existe innerHTML nem risco de XSS. Links não são suportados
- * de propósito (evita URLs `javascript:`).
- *
- * Suporta: parágrafos, listas (com marcador e numeradas), blocos de código
- * (```linguagem), negrito (**texto**), código inline (`texto`) e títulos (#),
- * que viram texto em negrito.
+ * Devolve uma lista de blocos (dados puros) que o Angular desenha com
+ * interpolação ({{ }}), escapando HTML automaticamente. Fórmulas matemáticas
+ * ($...$ e $$...$$) são separadas como tokens próprios para renderização via KaTeX,
+ * mantendo blocos de código e código inline totalmente intactos.
  */
 
 export interface MdInline {
-  kind: 'text' | 'bold' | 'code';
+  kind: 'text' | 'bold' | 'code' | 'math';
   text: string;
+  display?: boolean;
+  children?: MdInline[];
 }
 
 export interface MdParagraph {
@@ -33,14 +31,51 @@ export interface MdList {
   items: MdInline[][];
 }
 
-export type MdBlock = MdParagraph | MdCode | MdList;
+export interface MdMath {
+  type: 'math';
+  formula: string;
+}
+
+export type MdBlock = MdParagraph | MdCode | MdList | MdMath;
 
 const FENCE_OPEN = /^\s*```\s*([\w+#.-]*)\s*$/;
 const FENCE_CLOSE = /^\s*```\s*$/;
+const MATH_BLOCK_SINGLE = /^\s*\$\$(.+?)\$\$\s*$/;
+const MATH_BLOCK_FENCE = /^\s*\$\$\s*$/;
 const BULLET = /^\s*[-*•]\s+(.+)$/;
 const NUMBERED = /^\s*\d+[.)]\s+(.+)$/;
 const HEADING = /^\s{0,3}#{1,6}\s+(.+)$/;
-const INLINE = /`([^`\n]+)`|\*\*([^\n]+?)\*\*/g;
+const INNER_INLINE = /`([^`\n]+)`|\$\$([^$\n]+?)\$\$|\$([^\s$\n](?:[^$\n]*[^\s$\n])?)\$(?!\d)/g;
+const INLINE =
+  /`([^`\n]+)`|\$\$([^$\n]+?)\$\$|\$([^\s$\n](?:[^$\n]*[^\s$\n])?)\$(?!\d)|\*\*([^\n]+?)\*\*/g;
+
+function parseBold(boldText: string): MdInline {
+  const children: MdInline[] = [];
+  let last = 0;
+
+  for (const match of boldText.matchAll(INNER_INLINE)) {
+    const start = match.index ?? 0;
+    if (start > last) {
+      children.push({ kind: 'text', text: boldText.slice(last, start) });
+    }
+    if (match[1] !== undefined) {
+      children.push({ kind: 'code', text: match[1] });
+    } else if (match[2] !== undefined) {
+      children.push({ kind: 'math', text: match[2].trim(), display: true });
+    } else if (match[3] !== undefined) {
+      children.push({ kind: 'math', text: match[3] });
+    }
+    last = start + match[0].length;
+  }
+
+  if (children.length === 0) {
+    return { kind: 'bold', text: boldText };
+  }
+  if (last < boldText.length) {
+    children.push({ kind: 'text', text: boldText.slice(last) });
+  }
+  return { kind: 'bold', text: boldText, children };
+}
 
 export function parseInline(text: string): MdInline[] {
   const parts: MdInline[] = [];
@@ -53,8 +88,12 @@ export function parseInline(text: string): MdInline[] {
     }
     if (match[1] !== undefined) {
       parts.push({ kind: 'code', text: match[1] });
+    } else if (match[2] !== undefined) {
+      parts.push({ kind: 'math', text: match[2].trim(), display: true });
+    } else if (match[3] !== undefined) {
+      parts.push({ kind: 'math', text: match[3] });
     } else {
-      parts.push({ kind: 'bold', text: match[2] ?? '' });
+      parts.push(parseBold(match[4] ?? ''));
     }
     last = start + match[0].length;
   }
@@ -96,13 +135,37 @@ export function parseMarkdown(source: string): MdBlock[] {
       continue;
     }
 
-    // Títulos viram um parágrafo em negrito
+    // Bloco matemático em linha única: $$ ... $$
+    const singleMath = MATH_BLOCK_SINGLE.exec(line);
+    if (singleMath) {
+      flushParagraph();
+      blocks.push({ type: 'math', formula: (singleMath[1] ?? '').trim() });
+      i++;
+      continue;
+    }
+
+    // Bloco matemático multilinha: $$ ... $$
+    if (MATH_BLOCK_FENCE.test(line)) {
+      flushParagraph();
+      const mathLines: string[] = [];
+      i++;
+      while (i < lines.length && !MATH_BLOCK_FENCE.test(lines[i] ?? '')) {
+        mathLines.push(lines[i] ?? '');
+        i++;
+      }
+      i++; // pula a linha de fechamento
+      blocks.push({ type: 'math', formula: mathLines.join('\n').trim() });
+      continue;
+    }
+
+    // Títulos viram um parágrafo em negrito (preservando fórmulas/código internos)
     const heading = HEADING.exec(line);
     if (heading) {
       flushParagraph();
+      const headingText = (heading[1] ?? '').trim();
       blocks.push({
         type: 'paragraph',
-        parts: [{ kind: 'bold', text: (heading[1] ?? '').trim() }],
+        parts: [parseBold(headingText)],
       });
       i++;
       continue;

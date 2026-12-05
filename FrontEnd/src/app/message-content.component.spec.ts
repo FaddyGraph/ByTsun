@@ -36,10 +36,25 @@ describe('MessageContentComponent', () => {
     expect(el.querySelectorAll('li')).toHaveLength(2);
   });
 
-  it('escapa HTML e não cria elementos perigosos', () => {
-    const el = render('<script>alert(1)</script> <img src=x onerror=alert(1)>');
+  it('renderiza expressões matemáticas com KaTeX sem afetar código', () => {
+    const el = render('Grafo $G = (V, E)$ e variável `$HOME`\n\n$$\nO(V + E)\n$$');
+    expect(el.querySelectorAll('.katex').length).toBe(2);
+    expect(el.querySelector('.md-inline-code')?.textContent).toBe('$HOME');
+    expect(el.querySelector('.md-math-block .katex-display')).not.toBeNull();
+  });
+
+  it('escapa HTML e não cria elementos perigosos mesmo dentro de fórmulas', () => {
+    const el = render(
+      '<script>alert(1)</script> <img src=x onerror=alert(1)> $\\text{<script>alert(2)</script>}$',
+    );
     expect(el.querySelector('script')).toBeNull();
     expect(el.querySelector('img')).toBeNull();
     expect(el.textContent).toContain('<script>alert(1)</script>');
+  });
+
+  it('renderiza expressões matemáticas dentro de texto em negrito', () => {
+    const el = render('**Considerando um grafo com $V$ vértices?**');
+    expect(el.querySelector('strong .katex')).not.toBeNull();
+    expect(el.textContent).not.toContain('$V$');
   });
 });
