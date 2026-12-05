@@ -1,7 +1,7 @@
 # ByTsun
 
 [![Version](https://img.shields.io/badge/version-v1.0.0-blue)](https://git.juninho.com.br/cefet-gps-2026/gps-projetos-integradores/flamagavi/-/tags/v1.0.0)
-[![Pipeline](https://gitlab.com/cefet-gps-2026/gps-projetos-integradores/flamagavi/badges/master/pipeline.svg)](https://git.juninho.com.br/cefet-gps-2026/gps-projetos-integradores/flamagavi/-/pipelines)
+[![Pipeline](https://git.juninho.com.br/cefet-gps-2026/gps-projetos-integradores/flamagavi/badges/master/pipeline.svg)](https://git.juninho.com.br/cefet-gps-2026/gps-projetos-integradores/flamagavi/-/pipelines)
 [![CI/CD](https://img.shields.io/badge/CI%2FCD-GitLab%20Pipeline-orange)](#integração-contínua-cicd)
 
 Um assistente educacional de programação que ajuda o aluno a pensar, sem entregar a solução pronta.
@@ -25,6 +25,7 @@ O objetivo da ByTsun é auxiliar estudantes no desenvolvimento do raciocínio l�
 - Análise dos problemas apresentados;
 - Perguntas para estimular o raciocínio;
 - Dicas progressivas;
+- Renderização híbrida de **Markdown + LaTeX/KaTeX** nas respostas da tutora socrática (equações matemáticas inline com `$...$` e em bloco com `$$...$$`, fórmulas dentro de trechos em negrito, blocos de código com botão de cópia e sanitização contra XSS);
 - Histórico das interações;
 - Personalidade Tsundere;
 - Orientação sem entrega direta da solução.
@@ -50,7 +51,7 @@ A ByTsun não deve:
 
 - **Linguagem:** Java 21
 - **Backend:** Spring Boot + Maven
-- **Interface:** Angular (pasta `FrontEnd/`)
+- **Interface:** Angular 22, TypeScript e KaTeX (`katex`) (pasta `FrontEnd/`)
 - **Inteligência Artificial:** Gemini
 - **Controle de versão e CI/CD:** Git + GitLab
 
@@ -109,7 +110,7 @@ Para rodar os testes: `./mvnw test`.
 
 ## Execução do Protótipo
 
-Com o Backend rodando, o chat é feito pela API REST (detalhes em `docs/API_ROUTES.md`):
+Com o Backend e o Frontend rodando, o chat é usado pela interface web em `http://localhost:4200`. A API REST também pode ser chamada diretamente (detalhes em `docs/API_ROUTES.md`):
 
 | Método | Rota | Descrição |
 | :--- | :--- | :--- |
@@ -140,18 +141,28 @@ Em caso de falha da API do Gemini, o Backend tenta novamente até 4 vezes, com e
 
 ### Interface web (Frontend)
 
-A interface é uma aplicação Angular em `FrontEnd/` integrada ao `POST /api/chat` e ao histórico por sessão. Para rodar: `cd FrontEnd && npm install && npm start` (abre `http://localhost:4200`).
+A interface é uma aplicação Angular 22 (TypeScript) em `FrontEnd/` integrada ao `POST /api/chat` e ao histórico por sessão. O componente de mensagens (`MessageContentComponent`) realiza formatação híbrida de **Markdown + LaTeX/KaTeX** (`katex`), exibindo equações inline (`$...$`), blocos matemáticos (`$$...$$`), fórmulas dentro de trechos em negrito e blocos de código com botão de cópia, mantendo sanitização contra XSS (`trust: false` e escapamento padrão do Angular).
+
+No build de produção (`FrontEnd/angular.json`), a folha de estilos `node_modules/katex/dist/katex.min.css` é carregada globalmente e o *budget* inicial (`initial`) está configurado com aviso em `800kB` e limite máximo em `1MB`.
+
+Para rodar localmente: `cd FrontEnd && npm install && npm start` (abre `http://localhost:4200`).
 
 ## Integração Contínua (CI/CD)
 
-O projeto usa o pipeline do GitLab, definido no arquivo `.gitlab-ci.yml` na raiz do repositório. A cada push, o pipeline compila a aplicação Spring Boot e executa os testes automatizados.
+O projeto usa o pipeline do GitLab, definido no arquivo `.gitlab-ci.yml` na raiz do repositório. A cada push, o pipeline valida o Backend (Spring Boot) e o Frontend (Angular) com lint, testes automatizados e build.
 
 ### Etapas do pipeline
 
 | Etapa | Job | O que faz |
 | :--- | :--- | :--- |
-| build | `compilar` | Compila o Backend (`mvn compile`) |
-| test | `testar` | Executa os testes (`mvn test`) e publica o relatório JUnit |
+| lint | `lint-back` | Verifica o estilo do Backend com Checkstyle |
+| lint | `lint-front` | Roda o ESLint e a checagem do Prettier no Frontend |
+| test | `testar` | Executa os testes do Backend (`mvn test`) e publica o relatório JUnit |
+| test | `test-front` | Executa os testes do Frontend e publica o relatório JUnit |
+| build | `build-back` | Gera o `.jar` do Backend como artefato (`mvn package -DskipTests`) |
+| build | `build-front` | Gera o build de produção do Angular (`FrontEnd/dist/`) |
+
+Os jobs do Frontend rodam apenas quando há mudanças em `FrontEnd/` ou no `.gitlab-ci.yml`.
 
 O `pom.xml` do Backend fica em `BackEnd/tsunderebot/`, por isso os comandos usam `-f BackEnd/tsunderebot/pom.xml`.
 
@@ -191,10 +202,10 @@ O primeiro pipeline demora mais por causa do download do JDK. Os seguintes são 
 
 | Item | Combinado |
 | :--- | :--- |
-| Sprints | 4 sprints semanais de 20/10 a 16/11 (Sprint 1: 20/10 a 26/10; Sprint 2: 27/10 a 02/11; Sprint 3: 03/11 a 09/11; Sprint 4: 10/11 a 16/11) |
+| Sprints | Módulo 3: 4 sprints semanais de 20/10 a 16/11 (Sprint 1: 20/10 a 26/10; Sprint 2: 27/10 a 02/11; Sprint 3: 03/11 a 09/11; Sprint 4: 10/11 a 16/11). Módulo 4: 17/11 a 07/12 (estabilização, documentação final, pitch e release `v1.0.0`) |
 | Daily | Curta, por chat, a cada dia de trabalho: o que fiz, o que farei, o que me impede |
 | Planning | No início de cada sprint: escolher as issues, conferir estimativa e dono |
-| Review e retrospectiva | No fim de cada sprint: registrar em `docs/SPRINT_REVIEW_M3.md` entregas, impedimentos e decisões |
+| Review e retrospectiva | No fim de cada sprint: registrar em `docs/SPRINT_REVIEW_M3.md` entregas, impedimentos e decisões. No fim do projeto: retrospectiva final em `docs/RETROSPECTIVA.md` |
 | Board | Colunas Backlog, To Do, Doing, Review e Done. Limite de WIP: 2 issues em Doing por pessoa e 4 em Review |
 | Labels | `FrontEnd`, `BackEnd`, `Prompt`, `Docs`, `Teste`, `Gestão` e as de estado do Board |
 | Merge request | Sempre com `Closes #N` na descrição, pipeline verde e 1 aprovação de outra pessoa. A `master` é protegida contra push direto |
@@ -217,6 +228,8 @@ O primeiro pipeline demora mais por causa do download do JDK. Os seguintes são 
 | `docs/SPRINT_REVIEW_M3.md` | Sprint Review do Módulo 3: entregas, impedimentos, retrospectiva e evidências |
 | `docs/AUDITORIA_M2.md` | Auditoria final do Módulo 2 |
 | `docs/RELATORIO_FINAL_GESTAO.md` | Relatório final de gestão do projeto |
+| `docs/RETROSPECTIVA.md` | Retrospectiva final da equipe: acertos, problemas, métricas e lições aprendidas |
+| `docs/slides/apresentacao_pitch.pdf` | Slides do pitch final |
 
 ## Autores
 
