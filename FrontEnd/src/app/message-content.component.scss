@@ -36,6 +36,23 @@ $mono: ui-monospace, 'Cascadia Code', 'Fira Code', Consolas, 'Courier New', mono
   overflow-wrap: anywhere;
 }
 
+.md-math-inline {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: middle;
+}
+
+.md-math-block {
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+  padding: 4px 2px;
+
+  .katex-display {
+    margin: 0.35em 0;
+  }
+}
+
 .md-code {
   border-radius: 12px;
   background: #2b2038;

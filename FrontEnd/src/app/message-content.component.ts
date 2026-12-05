@@ -3,9 +3,12 @@ import {
   Component,
   OnDestroy,
   computed,
+  inject,
   input,
   signal,
 } from '@angular/core';
+import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+import { renderToString } from 'katex';
 import { parseMarkdown } from './markdown';
 
 interface CopyFeedback {
@@ -14,8 +17,9 @@ interface CopyFeedback {
 }
 
 /**
- * Desenha o conteúdo de uma mensagem (Markdown básico) sem usar innerHTML.
- * Tudo passa por interpolação do Angular, que escapa HTML automaticamente.
+ * Desenha o conteúdo de uma mensagem (Markdown básico + KaTeX).
+ * Texto, negrito e código passam por interpolação ({{ }}), que escapa HTML.
+ * Apenas fórmulas matemáticas usam KaTeX com trust: false.
  */
 @Component({
   selector: 'app-message-content',
@@ -27,9 +31,31 @@ interface CopyFeedback {
         <p class="md-block md-paragraph">
           @for (part of block.parts; track $index) {
             @if (part.kind === 'bold') {
-              <strong>{{ part.text }}</strong>
+              @if (part.children) {
+                <strong>
+                  @for (child of part.children; track $index) {
+                    @if (child.kind === 'code') {
+                      <code class="md-inline-code">{{ child.text }}</code>
+                    } @else if (child.kind === 'math') {
+                      <span
+                        class="md-math-inline"
+                        [innerHTML]="renderMath(child.text, !!child.display)"
+                      ></span>
+                    } @else {
+                      <span>{{ child.text }}</span>
+                    }
+                  }
+                </strong>
+              } @else {
+                <strong>{{ part.text }}</strong>
+              }
             } @else if (part.kind === 'code') {
               <code class="md-inline-code">{{ part.text }}</code>
+            } @else if (part.kind === 'math') {
+              <span
+                class="md-math-inline"
+                [innerHTML]="renderMath(part.text, !!part.display)"
+              ></span>
             } @else {
               <span>{{ part.text }}</span>
             }
@@ -42,9 +68,31 @@ interface CopyFeedback {
               <li>
                 @for (part of item; track $index) {
                   @if (part.kind === 'bold') {
-                    <strong>{{ part.text }}</strong>
+                    @if (part.children) {
+                      <strong>
+                        @for (child of part.children; track $index) {
+                          @if (child.kind === 'code') {
+                            <code class="md-inline-code">{{ child.text }}</code>
+                          } @else if (child.kind === 'math') {
+                            <span
+                              class="md-math-inline"
+                              [innerHTML]="renderMath(child.text, !!child.display)"
+                            ></span>
+                          } @else {
+                            <span>{{ child.text }}</span>
+                          }
+                        }
+                      </strong>
+                    } @else {
+                      <strong>{{ part.text }}</strong>
+                    }
                   } @else if (part.kind === 'code') {
                     <code class="md-inline-code">{{ part.text }}</code>
+                  } @else if (part.kind === 'math') {
+                    <span
+                      class="md-math-inline"
+                      [innerHTML]="renderMath(part.text, !!part.display)"
+                    ></span>
                   } @else {
                     <span>{{ part.text }}</span>
                   }
@@ -58,9 +106,31 @@ interface CopyFeedback {
               <li>
                 @for (part of item; track $index) {
                   @if (part.kind === 'bold') {
-                    <strong>{{ part.text }}</strong>
+                    @if (part.children) {
+                      <strong>
+                        @for (child of part.children; track $index) {
+                          @if (child.kind === 'code') {
+                            <code class="md-inline-code">{{ child.text }}</code>
+                          } @else if (child.kind === 'math') {
+                            <span
+                              class="md-math-inline"
+                              [innerHTML]="renderMath(child.text, !!child.display)"
+                            ></span>
+                          } @else {
+                            <span>{{ child.text }}</span>
+                          }
+                        }
+                      </strong>
+                    } @else {
+                      <strong>{{ part.text }}</strong>
+                    }
                   } @else if (part.kind === 'code') {
                     <code class="md-inline-code">{{ part.text }}</code>
+                  } @else if (part.kind === 'math') {
+                    <span
+                      class="md-math-inline"
+                      [innerHTML]="renderMath(part.text, !!part.display)"
+                    ></span>
                   } @else {
                     <span>{{ part.text }}</span>
                   }
@@ -69,6 +139,8 @@ interface CopyFeedback {
             }
           </ul>
         }
+      } @else if (block.type === 'math') {
+        <div class="md-block md-math-block" [innerHTML]="renderMath(block.formula, true)"></div>
       } @else if (block.type === 'code') {
         <div class="md-block md-code">
           <div class="md-code-header">
@@ -84,12 +156,23 @@ interface CopyFeedback {
   `,
 })
 export class MessageContentComponent implements OnDestroy {
+  private readonly sanitizer = inject(DomSanitizer);
+
   readonly content = input.required<string>();
 
   protected readonly blocks = computed(() => parseMarkdown(this.content()));
 
   private readonly feedback = signal<CopyFeedback | null>(null);
   private timer: ReturnType<typeof setTimeout> | undefined;
+
+  protected renderMath(formula: string, displayMode = false): SafeHtml {
+    const html = renderToString(formula, {
+      displayMode,
+      throwOnError: false,
+      trust: false,
+    });
+    return this.sanitizer.bypassSecurityTrustHtml(html);
+  }
 
   protected copyLabel(index: number): string {
     const current = this.feedback();

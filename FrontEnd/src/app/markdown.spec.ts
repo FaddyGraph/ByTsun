@@ -11,6 +11,21 @@ describe('parseInline', () => {
     ]);
   });
 
+  it('reconhece fórmulas matemáticas inline sem confundir com código ou valores monetários', () => {
+    expect(parseInline('Um grafo $G = (V, E)$ tem custo $O(V^2)$')).toEqual([
+      { kind: 'text', text: 'Um grafo ' },
+      { kind: 'math', text: 'G = (V, E)' },
+      { kind: 'text', text: ' tem custo ' },
+      { kind: 'math', text: 'O(V^2)' },
+    ]);
+
+    expect(parseInline('Use `$PATH` e pague $10 ou $20')).toEqual([
+      { kind: 'text', text: 'Use ' },
+      { kind: 'code', text: '$PATH' },
+      { kind: 'text', text: ' e pague $10 ou $20' },
+    ]);
+  });
+
   it('mantém texto sem marcação como um único trecho', () => {
     expect(parseInline('Olá, tudo bem?')).toEqual([{ kind: 'text', text: 'Olá, tudo bem?' }]);
   });
@@ -62,9 +77,19 @@ describe('parseMarkdown', () => {
     expect(blocks).toEqual([{ type: 'code', language: 'python', code: 'print(1)' }]);
   });
 
-  it('não interpreta Markdown dentro do bloco de código', () => {
-    const blocks = parseMarkdown('```\n**não é negrito** <b>x</b>\n```');
-    expect(blocks).toEqual([{ type: 'code', language: '', code: '**não é negrito** <b>x</b>' }]);
+  it('não interpreta Markdown nem LaTeX dentro do bloco de código', () => {
+    const blocks = parseMarkdown('```\n**não é negrito** $x^2$ <b>x</b>\n```');
+    expect(blocks).toEqual([
+      { type: 'code', language: '', code: '**não é negrito** $x^2$ <b>x</b>' },
+    ]);
+  });
+
+  it('reconhece bloco matemático com $$', () => {
+    const blocks = parseMarkdown('Fórmula:\n$$\n\\sum_{i=1}^{n} i = \\frac{n(n+1)}{2}\n$$');
+    expect(blocks).toEqual([
+      { type: 'paragraph', parts: [{ kind: 'text', text: 'Fórmula:' }] },
+      { type: 'math', formula: '\\sum_{i=1}^{n} i = \\frac{n(n+1)}{2}' },
+    ]);
   });
 
   it('reconhece lista com marcadores', () => {
